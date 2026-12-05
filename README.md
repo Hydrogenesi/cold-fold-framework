@@ -1,3 +1,6 @@
+<!-- cold-fold-pointer -->
+> **Part of the Cold Fold framework.** The current home of the Cold Fold framework and its engine is **[Phoenix-2.0-Apex-Edition](https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition)**. This repository is kept as related work by James Paul Stanley Jr. ([ORCID 0000-0003-1898-6907](https://orcid.org/0000-0003-1898-6907)).
+
 # Cold Fold Framework
 
 The Mathematical Origin Theory of the Codex Cosmological System
@@ -719,3 +722,7 @@ The project originally framed itself as a mathematical origin theory of the Code
 Hydrogenesi (sidestepinstruct@gmail.com)
 
 Part of the Codex integrated cosmological system.
+
+---
+
+Copyright © 2026 James Paul Stanley Jr.
