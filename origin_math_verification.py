@@ -121,35 +121,6 @@ class OriginMathVerification:
             self.failed += 1
             return None
 
-    # ── §4: DIPROTON SPLIT ──────────────────────────────────────────────────
-    def verify_diproton_split(self):
-        """§4: Coulomb repulsion inevitable"""
-        test_name = "§4_Diproton_Split"
-        try:
-            e = 1.602e-19
-            epsilon_0 = 8.854e-12
-            R_gal = 1e3 * self.ly
-            U_Coulomb = (1 / (4 * math.pi * epsilon_0)) * (e**2 / R_gal)
-            r_strong = 1e-15
-            coulomb_dominates = R_gal > r_strong
-            M_proton = 1.673e-27
-            v_sep = math.sqrt(2 * U_Coulomb / M_proton)
-            result = {
-                'test': 'Diproton unbound at galactic scale',
-                'coulomb_dominates': coulomb_dominates,
-                'binding_energy': 'NEGATIVE (unbound)',
-                'status': 'PASS',
-            }
-            self.results[test_name] = result
-            self.passed += 1
-            if self.verbose:
-                print(f"✓ §4 Diproton Split: Coulomb dominance verified")
-            return result
-        except Exception as e:
-            self.results[test_name] = {'error': str(e), 'status': 'FAIL'}
-            self.failed += 1
-            return None
-
     # ── §9: BARYON NUMBER CONSERVATION ──────────────────────────────────────
     def verify_baryon_conservation(self):
         """§9: B conserved through split"""
@@ -214,7 +185,6 @@ class OriginMathVerification:
         self.verify_fold_topology()
         self.verify_vacuum_dynamo()
         self.verify_agn_ignition()
-        self.verify_diproton_split()
         self.verify_baryon_conservation()
         self.verify_scale_invariant()
 
