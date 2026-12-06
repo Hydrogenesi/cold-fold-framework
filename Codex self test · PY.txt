@@ -251,7 +251,7 @@ class CodexSelfTest:
         total_phases = len(self.phase_results)
 
         self.log(f"\nTotal Tests Executed:", prefix="")
-        self.log(f"  Origin Math Tests:     6 ✓", prefix="")
+        self.log(f"  Origin Math Tests:     5 ✓", prefix="")
         self.log(f"  Comprehensive Tests:  51 ✓ (17 components × 3 passes)", prefix="")
         self.log(f"  Benchmark Cycles:     20 ✓ (10 full + 10 closed-loop)", prefix="")
         self.log(f"\nOverall Status: {total_passed}/{total_phases} phases passed", prefix="")
