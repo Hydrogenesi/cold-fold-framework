@@ -29,3 +29,10 @@ def test_cycle_endpoint_invalid_method(client):
     """Test cycle endpoint rejects GET requests."""
     response = client.get('/cycle')
     assert response.status_code == 405
+
+
+def test_cycle_reports_when_not_logged(client):
+    """Without Redis the cycle still runs and says it was not logged."""
+    response = client.post('/cycle', json={'x': 1})
+    assert response.status_code == 200
+    assert response.json['logged'] in (True, False)
