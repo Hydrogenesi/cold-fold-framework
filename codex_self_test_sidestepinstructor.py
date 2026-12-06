@@ -5,7 +5,7 @@ Automated test, clone, and validation pipeline for peer review readiness
  
 Phases:
 1. CLONE — Fetch both frameworks from GitHub
-2. VERIFY ORIGIN — Run mathematical consistency tests (§1-§10)
+2. VERIFY ORIGIN — Run mathematical consistency tests (§1–§3, §9, §10)
 3. VERIFY ENGINE — Run 51-test comprehensive suite
 4. BENCHMARK — Full cycle performance and closed-loop integrity
 """
@@ -100,7 +100,7 @@ class CodexSelfTest:
         return True
  
     def phase_2_verify_origin(self):
-        """PHASE 2: Verify Origin Mathematics (§1-§10)"""
+        """PHASE 2: Verify Origin Mathematics (§1–§3, §9, §10)"""
         self.log("PHASE 2: ORIGIN MATHEMATICS VERIFICATION", prefix="╔")
         phase_start = time.time()
  

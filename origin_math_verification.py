@@ -1,7 +1,7 @@
 """
 Origin Math Verification Suite
 Testing the Cold Fold Framework: Conservation, Scale Invariance, Symmetry
-§1-§10 Mathematical Consistency Checks
+Mathematical Consistency Checks: §1, §2, §3, §9, §10
 
 Book XVII — The Complete Cosmogenic Chain:
 Absolute Zero → Disruption → Field → Spin Network → Atomic → Stellar → Galactic →
@@ -179,7 +179,7 @@ class OriginMathVerification:
         if self.verbose:
             print("\n" + "="*70)
             print("  ORIGIN MATH VERIFICATION SUITE")
-            print("  Cold Fold Framework — §1 through §10")
+            print("  Cold Fold Framework — §1, §2, §3, §9, §10")
             print("="*70 + "\n")
 
         self.verify_fold_topology()
