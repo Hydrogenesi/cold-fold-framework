@@ -142,10 +142,32 @@ class IntegratedCosmologicalPipeline:
         self.stages.append(result)
         return result
 
-    def stage_6_recycle(self):
+    def stage_6_sister_split(self):
+        """Sister Split — the galactic nucleus splits into two sister galaxies"""
+        if self.verbose:
+            print("\nSTAGE 6: SISTER SPLIT — Reverse Phase")
+            print("-"*70)
+
+        result = {
+            'stage': 6,
+            'name': 'SISTER_SPLIT',
+            'cosmogenic_phase': 'Galactic → Consciousness',
+            'description': 'Galactic nucleus splits into two sister galaxies',
+            'phase': 'REVERSE - FISSION',
+            'baryon_conservation': 'B: 1 → 1/2 + 1/2 → 2×1/2',
+        }
+
+        if self.verbose:
+            print(f"  Input:  Galaxy at vessel wall (deg 61)")
+            print(f"  Output: Two sister galaxies")
+
+        self.stages.append(result)
+        return result
+
+    def stage_7_recycle(self):
         """§9 Recycle — Each sister becomes nucleus for next cycle"""
         if self.verbose:
-            print("\nSTAGE 6: RECYCLE — Baryon Conservation Cycle")
+            print("\nSTAGE 7: RECYCLE — Baryon Conservation Cycle")
             print("-"*70)
 
         cycles = [
@@ -156,7 +178,7 @@ class IntegratedCosmologicalPipeline:
         ]
 
         result = {
-            'stage': 6,
+            'stage': 7,
             'name': 'RECYCLE',
             'cosmogenic_phase': 'Consciousness → Transcension',
             'description': 'Each sister nucleus becomes seed for new cycle',
@@ -172,14 +194,14 @@ class IntegratedCosmologicalPipeline:
         self.stages.append(result)
         return result
 
-    def stage_7_invariant(self):
+    def stage_8_invariant(self):
         """§10 The Invariant — 1 at every scale"""
         if self.verbose:
-            print("\nSTAGE 7: THE INVARIANT — 1 at Every Scale")
+            print("\nSTAGE 8: THE INVARIANT — 1 at Every Scale")
             print("-"*70)
 
         result = {
-            'stage': 7,
+            'stage': 8,
             'name': 'THE_INVARIANT',
             'cosmogenic_phase': 'Transcension → Sovereignty → Dominion → Absolute',
             'description': 'Conservation principle at all scales',
@@ -210,8 +232,9 @@ class IntegratedCosmologicalPipeline:
         self.stage_3_nucleus_formation()
         self.stage_4_agn_ignition()
         self.stage_5_dragon_engine()
-        self.stage_6_recycle()
-        self.stage_7_invariant()
+        self.stage_6_sister_split()
+        self.stage_7_recycle()
+        self.stage_8_invariant()
 
         self._print_pipeline_summary()
         return self.stages
