@@ -142,15 +142,15 @@ class IntegratedCosmologicalPipeline:
         self.stages.append(result)
         return result
 
-    def stage_6_diproton_split(self):
-        """§4-5 Diproton Split — Fission phase begins"""
+    def stage_6_sister_split(self):
+        """Sister Split — the galactic nucleus splits into two sister galaxies"""
         if self.verbose:
-            print("\nSTAGE 6: DIPROTON SPLIT — Fission Phase")
+            print("\nSTAGE 6: SISTER SPLIT — Reverse Phase")
             print("-"*70)
 
         result = {
             'stage': 6,
-            'name': 'DIPROTON_SPLIT',
+            'name': 'SISTER_SPLIT',
             'cosmogenic_phase': 'Galactic → Consciousness',
             'description': 'Galactic nucleus splits into two sister galaxies',
             'phase': 'REVERSE - FISSION',
@@ -232,7 +232,7 @@ class IntegratedCosmologicalPipeline:
         self.stage_3_nucleus_formation()
         self.stage_4_agn_ignition()
         self.stage_5_dragon_engine()
-        self.stage_6_diproton_split()
+        self.stage_6_sister_split()
         self.stage_7_recycle()
         self.stage_8_invariant()
 
