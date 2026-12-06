@@ -31,8 +31,16 @@ def test_cycle_endpoint_invalid_method(client):
     assert response.status_code == 405
 
 
-def test_cycle_reports_when_not_logged(client):
-    """Without Redis the cycle still runs and says it was not logged."""
+def test_cycle_reports_when_not_logged(client, monkeypatch):
+    """When the Redis write fails the cycle still runs and says it was not logged."""
+    import redis
+    import Einstein
+
+    def fail(*args, **kwargs):
+        raise redis.exceptions.ConnectionError("down")
+
+    monkeypatch.setattr(Einstein.r, "lpush", fail)
     response = client.post('/cycle', json={'x': 1})
     assert response.status_code == 200
-    assert response.json['logged'] in (True, False)
+    assert response.json['status'] == 'ok'
+    assert response.json['logged'] is False
