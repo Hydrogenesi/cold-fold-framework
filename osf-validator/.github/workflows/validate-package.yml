@@ -1,0 +1,37 @@
+name: Validate Cold Fold audit package
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install document validation dependencies
+        run: python -m pip install openpyxl pypdf reportlab
+      - name: Test Excel and PDF schema contracts
+        run: python -m unittest discover -s tests -v
+      - name: Mutation-test strict section markers (production validator)
+        run: python scripts/run_section_mutations.py
+      - name: Validate package
+        run: python scripts/validate_package.py --root . --report validation-results/report.json
+      - name: Verify report exists
+        if: always()
+        run: test -s validation-results/report.json
+      - name: Verify report records and totals
+        if: always()
+        run: python scripts/validate_package.py --verify-report validation-results/report.json
+      - name: Upload validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cold-fold-validation-report
+          path: validation-results/report.json
+          retention-days: 14
+          if-no-files-found: warn
