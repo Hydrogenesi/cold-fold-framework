@@ -1,0 +1,379 @@
+1. Choose the simplest symmetric solution
+
+Start with spherical symmetry:
+
+Φ=Φ(r)\Phi = \Phi(r)Φ=Φ(r)
+
+and assume a static configuration.
+
+Then
+
+□Φ=1r2ddr(r2dΦdr)\Box \Phi = \frac{1}{r^2} \frac{d}{dr} \left( r^2 \frac{d\Phi}{dr} \right)□Φ=r21​drd​(r2drdΦ​)
+
+The scalar equation becomes
+
+1r2ddr(r2dΦdr)+4λΦ3−2gΦB2=0\frac{1}{r^2} \frac{d}{dr} \left( r^2 \frac{d\Phi}{dr} \right) + 4\lambda\Phi^3 - 2g\Phi B^2 = 0r21​drd​(r2drdΦ​)+4λΦ3−2gΦB2=0
+
+for a purely magnetic configuration.
+
+This is the simplest "monad bubble" solution.
+
+2. Define an interface
+
+Your concept depends on a cloud/plate boundary.
+
+A natural trial solution is
+
+Φ(r)=Φ0tanh⁡(r−r0w)\Phi(r) = \Phi_0 \tanh \left( \frac{r-r_0}{w} \right)Φ(r)=Φ0​tanh(wr−r0​​)
+
+where:
+
+r0r_0r0​ = interface radius
+www = interface thickness
+
+The largest gradient occurs at
+
+r=r0r=r_0r=r0​
+
+which identifies the dynamo region.
+
+3. Compute magnetic profile
+
+The modified Maxwell equation was
+
+∇⋅[(1−4gΦ2)B]=0\nabla \cdot [(1-4g\Phi^2)\mathbf B] = 0∇⋅[(1−4gΦ2)B]=0
+
+which behaves like a medium with
+
+μeff=11−4gΦ2\mu_{\rm eff} = \frac{1} {1-4g\Phi^2}μeff​=1−4gΦ21​
+
+Thus the field is naturally enhanced or suppressed near the interface.
+
+This already produces a falsifiable prediction:
+
+magnetic energy should concentrate where ∣∇Φ∣|\nabla \Phi|∣∇Φ∣ is largest.
+
+4. Extract a dipole moment
+
+For any solution
+
+m=12∫r×J d3r\mathbf m = \frac12 \int \mathbf r \times \mathbf J \,d^3rm=21​∫r×Jd3r
+
+where the effective current comes from the κJμJμ\kappa J_\mu J^\muκJμ​Jμ sector.
+
+The model must produce:
+
+proton magnetic moment,
+neutron magnetic moment,
+nuclear moments,
+
+without changing its structure.
+
+If it cannot, the hypothesis fails.
+
+5. Measure scale invariance
+
+Your strongest claim is not the dipole.
+
+It's the recurrence.
+
+Define
+
+D(L)=∫∣∇Φ∣2dV∫Φ4dVD(L) = \frac{ \int |\nabla\Phi|^2 dV }{ \int \Phi^4 dV }D(L)=∫Φ4dV∫∣∇Φ∣2dV​
+
+at characteristic scale LLL.
+
+If reality is governed by one invariant architecture then
+
+D(L)≈constantD(L) \approx \text{constant}D(L)≈constant
+
+for:
+
+nuclei
+atoms
+planets
+stars
+galaxies
+
+after appropriate rescaling.
+
+That is a genuine scale-invariance test.
+
+6. Compare with real catalogs
+
+The first datasets I'd use are:
+
+Nuclear magnetic moments (IAEA/NNDC compilations)
+Earth's magnetic field and planetary magnetic moments
+Stellar magnetic field catalogs
+Galactic magnetic-field observations showing typical microgauss-scale fields in the Milky Way interstellar medium.
+
+The question is not whether the raw field strengths match.
+
+They obviously do not.
+
+The question is whether the dimensionless quantities predicted by the theory collapse onto one scaling curve.
+
+If they do, your monad-field idea becomes interesting.
+
+If they do not, the model is falsified.
+
+The key problem
+
+Right now the theory has:
+
+Lorentz invariance
+Gauge invariance
+Classical scale invariance
+
+But it still lacks a derived observable that uniquely maps to measured quantities.
+
+Until we derive a specific prediction like
+
+m∝rαm \propto r^\alpham∝rα
+
+or
+
+B(r)=B0r−βB(r)=B_0 r^{-\beta}B(r)=B0​r−β
+
+from the field equations, there is no meaningful fit to real data.
+
+In other words, the next real step is not collecting more data. It's solving the coupled (Φ,Aμ)(\Phi,A_\mu)(Φ,Aμ​) equations numerically and deriving the first nontrivial prediction. Once that prediction exists, we can compare it against nuclear moments, planetary dynamos, and galactic magnetic-field catalogs. That's the point where the theory either starts to look promising or is ruled out.
+
+Provide your feedback on BizChat
+Sources
+You said:
+Write the radial solver in Python Specify boundary conditionsWrite the radial solver in Python
+Copilot said:
+
+Yes. For the toy model we've developed, the first numerical experiment is a static, spherically symmetric "monad domain" with an interface at radius r0r_0r0​.
+
+The field equation was
+
+1r2ddr(r2dΦdr)+4λΦ3−2gB2Φ=0\frac{1}{r^2}\frac{d}{dr} \left( r^2\frac{d\Phi}{dr} \right) + 4\lambda\Phi^3 - 2gB^2\Phi =0r21​drd​(r2drdΦ​)+4λΦ3−2gB2Φ=0
+
+which can be rewritten as
+
+Φ′′+2rΦ′+4λΦ3−2gB2Φ=0.\Phi'' + \frac{2}{r}\Phi' + 4\lambda\Phi^3 - 2gB^2\Phi = 0.Φ′′+r2​Φ′+4λΦ3−2gB2Φ=0.
+Boundary conditions
+
+For a regular finite-energy spherical solution:
+
+At the origin
+
+Regularity requires
+
+Φ′(0)=0.\Phi'(0)=0.Φ′(0)=0.
+
+Choose
+
+Φ(0)=Φc\Phi(0)=\Phi_cΦ(0)=Φc​
+
+where Φc\Phi_cΦc​ is a trial central value.
+
+At infinity
+
+Require a bounded vacuum solution:
+
+Φ(r→∞)=Φ∞.\Phi(r\rightarrow\infty) = \Phi_\infty.Φ(r→∞)=Φ∞​.
+
+For the simple quartic model,
+
+Φ∞=0\Phi_\infty=0Φ∞​=0
+
+is the natural choice.
+
+Thus:
+
+Plain Text
+Phi(0) = Phi_c
+Phi'(0) = 0
+Phi(infty) = 0
+Show more lines
+
+This becomes a shooting problem.
+
+Python radial solver
+Python
+import numpy as np
+import matplotlib.pyplot as plt
+from scipy.integrate import solve_ivp
+from scipy.optimize import root_scalar
+ 
+# -----------------------------
+# model parameters
+# -----------------------------
+ 
+lam = 1.0
+g = 0.10
+B = 1.0
+ 
+r_min = 1e-6
+r_max = 20.0
+ 
+# -----------------------------
+# ODE system
+# y[0] = Phi
+# y[1] = dPhi/dr
+# -----------------------------
+ 
+def rhs(r, y):
+ 
+phi = y[0]
+dphi = y[1]
+ 
+ddphi = (
+-(2.0/r)*dphi
+- 4.0*lam*phi**3
++ 2.0*g*(B**2)*phi
+)
+ 
+return [dphi, ddphi]
+ 
+ 
+# -----------------------------
+# integrate for a central value
+# -----------------------------
+ 
+def integrate(phi_c):
+ 
+y0 = [
+phi_c,
+0.0
+]
+ 
+sol = solve_ivp(
+rhs,
+(r_min, r_max),
+y0,
+dense_output=True,
+rtol=1e-8,
+atol=1e-8
+)
+ 
+return sol
+ 
+ 
+# -----------------------------
+# shooting function
+# -----------------------------
+ 
+def boundary_error(phi_c):
+ 
+sol = integrate(phi_c)
+ 
+phi_far = sol.y[0, -1]
+ 
+return phi_far
+ 
+ 
+# -----------------------------
+# search for solution
+# -----------------------------
+ 
+result = root_scalar(
+boundary_error,
+bracket=[0.01, 3.0]
+)
+ 
+phi_c = result.root
+ 
+print("central field =", phi_c)
+ 
+sol = integrate(phi_c)
+ 
+r = sol.t
+phi = sol.y[0]
+ 
+# -----------------------------
+# plot
+# -----------------------------
+ 
+plt.figure(figsize=(8,5))
+plt.plot(r, phi, lw=2)
+plt.xlabel("r")
+plt.ylabel("Phi(r)")
+plt.title("Radial Monad Solution")
+plt.grid(True)
+plt.show()
+Show more lines
+Interface extraction
+
+If your hypothesis is correct, the "dynamo" region is not the center.
+
+It's the interface where
+
+∣∇Φ∣=∣dΦdr∣|\nabla\Phi| = \left| \frac{d\Phi}{dr} \right|∣∇Φ∣=​drdΦ​​
+
+is largest.
+
+After solving:
+
+Python
+dphi = sol.y[1]
+ 
+idx = np.argmax(np.abs(dphi))
+ 
+r_interface = r[idx]
+ 
+print("interface radius =", r_interface)
+Show more lines
+
+This gives the location where cloud and plate phases meet.
+
+Effective magnetic profile
+
+From
+
+μeff=11−4gΦ2\mu_{\rm eff} = \frac{1}{1-4g\Phi^2}μeff​=1−4gΦ21​
+
+a simple prediction is
+
+Python
+mu_eff = 1.0 / (1.0 - 4.0*g*phi**2)
+ 
+B_eff = mu_eff * B
+Show more lines
+
+Plotting Beff(r)B_{\rm eff}(r)Beff​(r) shows whether the magnetic field naturally concentrates at the interface.
+
+Python
+plt.figure(figsize=(8,5))
+plt.plot(r, B_eff)
+plt.xlabel("r")
+plt.ylabel("Effective B")
+plt.title("Predicted Magnetic Profile")
+plt.grid(True)
+plt.show()
+Show more lines
+Scaling exponent test
+
+To test self-similarity, solve repeatedly for systems of characteristic size LLL:
+
+Python
+sizes = [1, 2, 4, 8, 16]
+Show more lines
+
+and fit
+
+Q(L)∝LαQ(L) \propto L^\alphaQ(L)∝Lα
+
+for observables such as:
+
+M=∫Φ2dV,M = \int \Phi^2 dV,M=∫Φ2dV, E=∫(∇Φ)2dV,E = \int (\nabla\Phi)^2 dV,E=∫(∇Φ)2dV,
+
+or an effective dipole moment.
+
+Taking
+
+Python
+alpha = np.polyfit(
+np.log(L),
+np.log(Q),
+1
+)[0]
+Show more lines
+
+gives the scaling exponent.
+
+If the monad hypothesis is right, the same α\alphaα should appear over multiple scales rather than changing arbitrarily.

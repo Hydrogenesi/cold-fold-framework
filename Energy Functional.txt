@@ -1,0 +1,451 @@
+Energy Functional
+
+Assume axisymmetry in cylindrical coordinates (r,z,ϕ)(r,z,\phi)(r,z,ϕ).
+
+Fields:
+
+Φ(r,z)\Phi(r,z)Φ(r,z) Aϕ(r,z)A_\phi(r,z)Aϕ​(r,z)
+
+Define
+
+ϵ(Φ)=1−αΦ2\epsilon(\Phi)=1-\alpha\Phi^2ϵ(Φ)=1−αΦ2
+
+and
+
+Br=−∂zAϕB_r = -\partial_z A_\phiBr​=−∂z​Aϕ​ Bz=1r∂r(rAϕ)B_z = \frac1r\partial_r(rA_\phi)Bz​=r1​∂r​(rAϕ​)
+
+so
+
+B2=Br2+Bz2.B^2=B_r^2+B_z^2.B2=Br2​+Bz2​.
+
+Energy:
+
+E[Φ,Aϕ]=2π∫r [12∣∇Φ∣2+V(Φ)+12ϵ(Φ)B2−JϕAϕ] dr dzE[\Phi,A_\phi] = 2\pi \int r\, \Bigg[ \frac12|\nabla\Phi|^2 + V(\Phi) + \frac12\epsilon(\Phi)B^2 - J_\phi A_\phi \Bigg] \,dr\,dzE[Φ,Aϕ​]=2π∫r[21​∣∇Φ∣2+V(Φ)+21​ϵ(Φ)B2−Jϕ​Aϕ​]drdz
+
+with
+
+V(Φ)=λ(Φ2−v2)2.V(\Phi)=\lambda(\Phi^2-v^2)^2.V(Φ)=λ(Φ2−v2)2.
+
+This is now the only starting point.
+
+2. Euler–Lagrange Equation for Φ
+
+Variation:
+
+δE=0\delta E = 0δE=0
+
+gives
+
+−∇2Φ+V′(Φ)+12ϵ′(Φ)B2=0.-\nabla^2\Phi + V'(\Phi) + \frac12\epsilon'(\Phi)B^2 = 0.−∇2Φ+V′(Φ)+21​ϵ′(Φ)B2=0.
+
+Since
+
+V′(Φ)=4λΦ(Φ2−v2)V'(\Phi) = 4\lambda\Phi(\Phi^2-v^2)V′(Φ)=4λΦ(Φ2−v2)
+
+and
+
+ϵ′(Φ)=−2αΦ\epsilon'(\Phi) = -2\alpha\Phiϵ′(Φ)=−2αΦ
+
+the scalar equation becomes
+
+∇2Φ=4λΦ(Φ2−v2)−αΦB2.\nabla^2\Phi = 4\lambda\Phi(\Phi^2-v^2) - \alpha\Phi B^2.∇2Φ=4λΦ(Φ2−v2)−αΦB2.
+
+This agrees with the earlier toy equation.
+
+3. Euler–Lagrange Equation for Aφ
+
+Now vary AϕA_\phiAϕ​.
+
+Magnetic energy:
+
+EB=12∫ϵ(Φ)B2 dV.E_B = \frac12 \int \epsilon(\Phi) B^2 \,dV.EB​=21​∫ϵ(Φ)B2dV.
+
+Variation yields
+
+∇×(ϵ(Φ)B)=J.\nabla\times \left( \epsilon(\Phi)\mathbf B \right) = \mathbf J.∇×(ϵ(Φ)B)=J.
+
+This is the correct Maxwell equation.
+
+For axisymmetric AϕA_\phiAϕ​:
+
+∇⋅(ϵ(Φ)∇Aϕ)−ϵ(Φ)Aϕr2=−Jϕ.\nabla\cdot \big( \epsilon(\Phi)\nabla A_\phi \big) - \epsilon(\Phi) \frac{A_\phi}{r^2} = - J_\phi.∇⋅(ϵ(Φ)∇Aϕ​)−ϵ(Φ)r2Aϕ​​=−Jϕ​.
+
+So the correct equation is not
+
+∇ϕ2Aϕ=Jϕ/ϵ\nabla_\phi^2 A_\phi = J_\phi/\epsilon∇ϕ2​Aϕ​=Jϕ​/ϵ
+
+except when ϵ\epsilonϵ is constant.
+
+The correct PDE is
+
+∇⋅(ϵ(Φ)∇Aϕ)−ϵ(Φ)Aϕr2=−Jϕ\boxed{ \nabla\cdot \left( \epsilon(\Phi)\nabla A_\phi \right) - \epsilon(\Phi)\frac{A_\phi}{r^2} = -J_\phi }∇⋅(ϵ(Φ)∇Aϕ​)−ϵ(Φ)r2Aϕ​​=−Jϕ​​
+
+which follows directly from the energy functional.
+
+4. Discrete Energy Functional
+
+Grid:
+
+ri=i h,zj=−L+jhr_i=i\,h, \qquad z_j=-L+jhri​=ih,zj​=−L+jh
+
+Energy density:
+
+ρij=12∣∇Φ∣ij2+V(Φij)+12ϵijBij2−JijAij.\rho_{ij} = \frac12|\nabla\Phi|_{ij}^2 + V(\Phi_{ij}) + \frac12\epsilon_{ij}B_{ij}^2 - J_{ij}A_{ij}.ρij​=21​∣∇Φ∣ij2​+V(Φij​)+21​ϵij​Bij2​−Jij​Aij​.
+
+Discrete energy:
+
+Eh=2πh2∑ijriρij.E_h = 2\pi h^2 \sum_{ij} r_i \rho_{ij}.Eh​=2πh2ij∑​ri​ρij​.
+
+This is the quantity that should converge as the mesh is refined.
+
+5. Discrete Magnetic Field
+
+Use second-order centered differences.
+
+Br
+Br=−∂zAϕB_r = -\partial_z A_\phiBr​=−∂z​Aϕ​ Br,ij=−Ai,j+1−Ai,j−12h.B_{r,ij} = - \frac{ A_{i,j+1} - A_{i,j-1} } {2h}.Br,ij​=−2hAi,j+1​−Ai,j−1​​.
+Bz
+Bz=1r∂r(rAϕ)B_z = \frac1r \partial_r(rA_\phi)Bz​=r1​∂r​(rAϕ​) Bz,ij=(rA)i+1,j−(rA)i−1,j2hri.B_{z,ij} = \frac{ (rA)_{i+1,j} - (rA)_{i-1,j} } { 2hr_i }.Bz,ij​=2hri​(rA)i+1,j​−(rA)i−1,j​​.
+6. Residual Equations
+
+Scalar residual:
+
+RijΦ=∇h2Φij−4λΦij(Φij2−v2)+αΦijBij2.R^\Phi_{ij} = \nabla_h^2 \Phi_{ij} - 4\lambda\Phi_{ij} (\Phi_{ij}^2-v^2) + \alpha\Phi_{ij}B_{ij}^2.RijΦ​=∇h2​Φij​−4λΦij​(Φij2​−v2)+αΦij​Bij2​.
+
+Vector residual:
+
+RijA=∇h⋅(ϵ∇hA)−ϵAijri2+Jij.R^A_{ij} = \nabla_h\cdot (\epsilon\nabla_hA) - \epsilon \frac{A_{ij}}{r_i^2} + J_{ij}.RijA​=∇h​⋅(ϵ∇h​A)−ϵri2​Aij​​+Jij​.
+
+Convergence criterion:
+
+max⁡(∣RΦ∣,∣RA∣)<10−8\max(|R^\Phi|,|R^A|) < 10^{-8}max(∣RΦ∣,∣RA∣)<10−8
+
+or whatever tolerance is chosen.
+
+7. Axis Boundary Conditions
+
+These follow from regularity.
+
+Scalar
+∂rΦ=0\partial_r\Phi=0∂r​Φ=0
+
+implemented as
+
+Φ0,j=Φ1,j.\Phi_{0,j} = \Phi_{1,j}.Φ0,j​=Φ1,j​.
+Vector Potential
+Aϕ(0,z)=0.A_\phi(0,z)=0.Aϕ​(0,z)=0.
+
+implemented as
+
+A0,j=0.A_{0,j}=0.A0,j​=0.
+
+This removes the 1/r21/r^21/r2 singularity.
+
+8. Stability Conditions
+
+The energy is bounded below provided
+
+λ>0\lambda>0λ>0
+
+and
+
+ϵ(Φ)=1−αΦ2>0.\epsilon(\Phi) = 1-\alpha\Phi^2 > 0.ϵ(Φ)=1−αΦ2>0.
+
+Monitor
+
+min⁡(ϵ)\min(\epsilon)min(ϵ)
+
+throughout the iteration.
+
+If
+
+ϵ≤0\epsilon\le0ϵ≤0
+
+the magnetic energy changes sign and the model becomes ill-posed.
+
+9. Grid-Convergence Test
+
+Run:
+
+N,2N,4NN,\quad 2N,\quad 4NN,2N,4N
+
+and restrict fine solutions onto coarse grids.
+
+Compute
+
+L2(e)=1M∑e2L_2(e) = \sqrt{ \frac1M \sum e^2 }L2​(e)=M1​∑e2​
+
+and
+
+L∞(e)=max⁡∣e∣.L_\infty(e) = \max |e|.L∞​(e)=max∣e∣.
+
+Observed order:
+
+p=log⁡2(∥eh∥∥eh/2∥).p = \log_2 \left( \frac{\|e_h\|} {\|e_{h/2}\|} \right).p=log2​(∥eh/2​∥∥eh​∥​).
+
+For a second-order centered discretization:
+
+p≈2.p \approx 2.p≈2.
+
+That is the strongest verification that the solver itself is correct, independent of whether the underlying physical model is meaningful.
+
+At this point the continuum model is fully specified, the Maxwell equation is unambiguous, and a finite-difference code can be implemented directly from the energy functional without any ad hoc PDE choices.
+
+Provide your feedback on BizChat
+You said:
+Provide Python solver codeShow the discrete variational derivationAdd Newton or multigrid acceleration
+Copilot said:
+
+Now we're doing numerical analysis rather than theoretical physics, so I'll focus on deriving a solver from the variational principle rather than inventing new physics.
+
+Discrete Variational Derivation
+
+Start from
+
+Eh=2πh2∑ijri[12∣∇hΦ∣2+V(Φ)+12ϵ(Φ)B2−JA].E_h = 2\pi h^2 \sum_{ij} r_i \left[ \frac12|\nabla_h\Phi|^2 + V(\Phi) + \frac12\epsilon(\Phi)B^2 - J A \right].Eh​=2πh2ij∑​ri​[21​∣∇h​Φ∣2+V(Φ)+21​ϵ(Φ)B2−JA].
+
+Using centered differences,
+
+(∂rΦ)ij=Φi+1,j−Φi−1,j2h,(\partial_r\Phi)_{ij} = \frac{\Phi_{i+1,j}-\Phi_{i-1,j}}{2h},(∂r​Φ)ij​=2hΦi+1,j​−Φi−1,j​​, (∂zΦ)ij=Φi,j+1−Φi,j−12h.(\partial_z\Phi)_{ij} = \frac{\Phi_{i,j+1}-\Phi_{i,j-1}}{2h}.(∂z​Φ)ij​=2hΦi,j+1​−Φi,j−1​​.
+
+The discrete Euler-Lagrange equation is
+
+∂Eh∂Φij=0.\frac{\partial E_h} {\partial \Phi_{ij}} = 0.∂Φij​∂Eh​​=0.
+
+After differentiating,
+
+RijΦ=LhΦij−4λΦij(Φij2−v2)+αΦijBij2.R^\Phi_{ij} = L_h\Phi_{ij} - 4\lambda \Phi_{ij} (\Phi_{ij}^2-v^2) + \alpha \Phi_{ij}B_{ij}^2.RijΦ​=Lh​Φij​−4λΦij​(Φij2​−v2)+αΦij​Bij2​.
+
+Similarly,
+
+∂Eh∂Aij=0\frac{\partial E_h} {\partial A_{ij}} = 0∂Aij​∂Eh​​=0
+
+gives
+
+RijA=∇h⋅(ϵ∇hA)−ϵAijri2+Jij.R^A_{ij} = \nabla_h\cdot \big( \epsilon\nabla_hA \big) - \epsilon \frac{A_{ij}}{r_i^2} + J_{ij}.RijA​=∇h​⋅(ϵ∇h​A)−ϵri2​Aij​​+Jij​.
+
+These residuals are what the solver drives to zero.
+
+Why Newton is Better than SOR
+
+The nonlinear term
+
+4λΦ(Φ2−v2)4\lambda\Phi(\Phi^2-v^2)4λΦ(Φ2−v2)
+
+makes simple SOR slow.
+
+Newton solves
+
+J(U) δU=−R(U)J(U)\,\delta U = -R(U)J(U)δU=−R(U)
+
+where
+
+U=[ΦA].U= \begin{bmatrix} \Phi\\ A \end{bmatrix}.U=[ΦA​].
+
+Update:
+
+Un+1=Un+ωδU.U^{n+1} = U^n + \omega\delta U.Un+1=Un+ωδU.
+
+The Jacobian diagonal for the scalar field contains
+
+12λΦ2−4λv2+αB2.12\lambda\Phi^2 - 4\lambda v^2 + \alpha B^2.12λΦ2−4λv2+αB2.
+
+This dramatically improves convergence near the solution.
+
+Practical Newton-Krylov Skeleton
+Python
+from scipy.sparse.linalg import gmres
+from scipy.sparse import diags
+ 
+def newton_step(phi, A):
+ 
+R = compute_residual(phi, A)
+ 
+Jdiag = (
+12.0*lam*phi**2
+-4.0*lam*v**2
++alpha*B2(phi, A)
+)
+ 
+J = diags(Jdiag.ravel())
+ 
+delta, info = gmres(
+J,
+-R.ravel(),
+restart=50
+)
+ 
+return delta.reshape(phi.shape)
+Show more lines
+
+Then
+
+Python
+for k in range(max_newton):
+ 
+delta = newton_step(Phi, A)
+ 
+Phi += omega*delta
+ 
+if np.max(np.abs(d*lta)) < tol:
+break
+Show more lines
+
+A full Jacobian would include the (Φ,A)(\Phi,A)(Φ,A) coupling blocks, but even the diagonal approximation often outperforms nonlinear SOR.
+
+Multigrid Acceleration
+
+For elliptic problems this is usually the biggest improvement.
+
+V-cycle
+Relax on fine grid.
+Compute residual.
+Restrict residual to coarse grid.
+Solve coarse error equation.
+Prolongate correction.
+Relax again.
+
+Pseudo-code:
+
+Python
+*ef Vcycle(phi, A, level):
+ 
+if *evel == coarsest:
+ 
+solve_d*rect()
+ 
+return
+ 
+smooth*phi, A)
+ 
+residual = compute_re*idual(phi, A)
+ 
+residual_c = re*trict(residual)
+ 
+error_c = 0.0*
+Vcycle(error_c, level+1)
+ 
+*error_f = prolong(error_c)
+ 
+ph* += error_f
+ 
+smooth(phi, A)
+``*
+Show more lines
+Automated Convergence Test
+
+Run three resolutions:
+
+Python
+N1 = 64
+N2 = 128
+N3 = 256
+Show more lines
+
+Compute:
+
+Python
+Phi64
+Phi128
+Phi2*6
+Show more lines
+
+Restrict:
+
+Python
+Phi256*r = Phi256[::2, ::2]
+Phi128_r = Ph*128[::2, ::2]
+Show more lines
+L2 Norm
+Python
+def L2(a,b):
+ 
+e = a-b
+ 
+* return np.sqrt(
+np.mean*e**2)
+)
+Show more lines
+Linf Norm
+Python
+def Linf(a,b):
+ 
+return *p.max(
+np.abs(a-b)
+)
+`*
+Show more lines
+Observed Order
+Python
+E* = L2(Phi128, Phi256_r)
+E2 = L2(Ph*
+Show more lines
+
+Expected:
+
+Plain Text
+p ≈ 2
+Show more lines
+
+for a second-order discretization.
+
+Stability Checks
+
+Every iteration:
+
+Python
+eps = 1.0 - alpha*Phi**2
+ 
+eps_min = eps.min()
+ 
+if eps_min <= 0:
+raise RuntimeError(
+"Loss of energy positivity"
+)
+Show more lines
+
+Energy:
+
+Python
+E = compute_energy(
+Phi,
+A
+)
+Show more lines
+
+Store:
+
+Python
+energy_history.append(E)
+Show more lines
+
+Then verify:
+
+Python
+np.all(
+np.diff(
+energy_history[-100:]
+) <= 0
+)
+Show more lines
+
+approximately holds after the initial transient.
+
+Recommended Solver Architecture
+
+For an actual research-quality implementation:
+
+Define energy functional.
+Derive residual operators from discrete variation.
+Use nonlinear Newton-Krylov.
+Use geometric multigrid as a preconditioner.
+Verify:
+residual convergence,
+energy positivity,
+energy monotonicity,
+L2L_2L2​/L∞L_\inftyL∞​ grid convergence,
+observed order p≈2p\approx2p≈2.
+
+That's the path from a toy finite-difference prototype to a numerically defensible PDE solver.
+
+Provide your feedback on BizChat

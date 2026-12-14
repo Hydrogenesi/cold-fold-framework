@@ -1,0 +1,289 @@
+To do this rigorously, we need to freeze the discretization completely. I'll choose:
+
+Node-centered grid
+Uniform spacing hhh
+Unknowns Φij\Phi_{ij}Φij​, AijA_{ij}Aij​
+Central differences
+Energy-first discretization
+Axisymmetric cylindrical coordinates
+Face-centered averaging for ϵ(Φ)\epsilon(\Phi)ϵ(Φ)
+
+This is the standard route because the Hessian then follows directly from the discrete energy.
+
+1. Fixed Discrete Energy
+
+Define
+
+ri=ihr_i = ihri​=ih
+
+and
+
+ϵij=1−αΦij2.\epsilon_{ij}=1-\alpha\Phi_{ij}^2.ϵij​=1−αΦij2​.
+
+Face values:
+
+ϵi+1/2,jr=ϵi+1,j+ϵi,j2\epsilon^{r}_{i+1/2,j} = \frac{ \epsilon_{i+1,j} + \epsilon_{i,j} }{2}ϵi+1/2,jr​=2ϵi+1,j​+ϵi,j​​ ϵi,j+1/2z=ϵi,j+1+ϵi,j2.\epsilon^{z}_{i,j+1/2} = \frac{ \epsilon_{i,j+1} + \epsilon_{i,j} }{2}.ϵi,j+1/2z​=2ϵi,j+1​+ϵi,j​​.
+
+Magnetic fluxes:
+
+Fi+1/2,jr=ϵi+1/2,jrAi+1,j−Ai,jhF^r_{i+1/2,j} = \epsilon^r_{i+1/2,j} \frac{ A_{i+1,j}-A_{i,j} }{h}Fi+1/2,jr​=ϵi+1/2,jr​hAi+1,j​−Ai,j​​ Fi,j+1/2z=ϵi,j+1/2zAi,j+1−Ai,jh.F^z_{i,j+1/2} = \epsilon^z_{i,j+1/2} \frac{ A_{i,j+1}-A_{i,j} }{h}.Fi,j+1/2z​=ϵi,j+1/2z​hAi,j+1​−Ai,j​​.
+
+Energy:
+
+Eh=2πh2∑ijri[12∣∇hΦ∣2+λ(Φ2−v2)2+12ϵB2−JA].E_h = 2\pi h^2 \sum_{ij} r_i \left[ \frac12|\nabla_h\Phi|^2 + \lambda(\Phi^2-v^2)^2 + \frac12 \epsilon B^2 - JA \right].Eh​=2πh2ij∑​ri​[21​∣∇h​Φ∣2+λ(Φ2−v2)2+21​ϵB2−JA].
+2. Discrete Residual
+
+Unknown vector:
+
+U=[ΦA].U= \begin{bmatrix} \Phi\\ A \end{bmatrix}.U=[ΦA​].
+
+Residual:
+
+R(U)=[RΦRA].R(U) = \begin{bmatrix} R_\Phi\\ R_A \end{bmatrix}.R(U)=[RΦ​RA​​].
+Scalar Residual
+
+At interior node:
+
+RijΦ=LΦ−4λΦij(Φij2−v2)+αΦijBij2.R^\Phi_{ij} = L_\Phi - 4\lambda \Phi_{ij} (\Phi_{ij}^2-v^2) + \alpha \Phi_{ij} B_{ij}^2.RijΦ​=LΦ​−4λΦij​(Φij2​−v2)+αΦij​Bij2​.
+
+where
+
+LΦ=ΦE+ΦW+ΦN+ΦS−4ΦCh2.L_\Phi= \frac{ \Phi_{E} +\Phi_{W} +\Phi_{N} +\Phi_{S} -4\Phi_C }{h^2}.LΦ​=h2ΦE​+ΦW​+ΦN​+ΦS​−4ΦC​​.
+Maxwell Residual
+
+Using flux form:
+
+RijA=Fi+1/2,jr−Fi−1/2,jrh+Fi,j+1/2z−Fi,j−1/2zh−ϵijAijri2+Jij.R^A_{ij} = \frac{ F^r_{i+1/2,j} - F^r_{i-1/2,j} }{h} + \frac{ F^z_{i,j+1/2} - F^z_{i,j-1/2} }{h} - \epsilon_{ij} \frac{A_{ij}}{r_i^2} + J_{ij}.RijA​=hFi+1/2,jr​−Fi−1/2,jr​​+hFi,j+1/2z​−Fi,j−1/2z​​−ϵij​ri2​Aij​​+Jij​.
+
+This is the discrete Euler-Lagrange equation.
+
+3. Hessian Block Structure
+
+The Jacobian is
+
+J=[JΦΦJΦAJAΦJAA].J = \begin{bmatrix} J_{\Phi\Phi} & J_{\Phi A} \\ J_{A\Phi} & J_{AA} \end{bmatrix}.J=[JΦΦ​JAΦ​​JΦA​JAA​​].
+4. JΦΦJ_{\Phi\Phi}JΦΦ​
+
+Diagonal:
+
+∂RijΦ∂Φij=−4h2−12λΦij2+4λv2+αBij2.\frac{ \partial R^\Phi_{ij} }{ \partial\Phi_{ij} } = -\frac4{h^2} - 12\lambda\Phi_{ij}^2 + 4\lambda v^2 + \alpha B_{ij}^2.∂Φij​∂RijΦ​​=−h24​−12λΦij2​+4λv2+αBij2​.
+
+Neighbor coefficients:
+
+East:
+
+∂RijΦ∂Φi+1,j=1h2\frac{ \partial R^\Phi_{ij} }{ \partial\Phi_{i+1,j} } = \frac1{h^2}∂Φi+1,j​∂RijΦ​​=h21​
+
+West:
+
+1h2\frac1{h^2}h21​
+
+North:
+
+1h2\frac1{h^2}h21​
+
+South:
+
+1h2.\frac1{h^2}.h21​.
+
+Thus JΦΦJ_{\Phi\Phi}JΦΦ​ is the standard 5-point stencil plus nonlinear diagonal.
+
+5. JΦAJ_{\Phi A}JΦA​
+
+Since
+
+RΦ⊃αΦB2R_\Phi \supset \alpha\Phi B^2RΦ​⊃αΦB2
+
+we obtain
+
+∂RΦ∂A=2αΦB∂B∂A.\frac{ \partial R_\Phi }{ \partial A } = 2\alpha\Phi B \frac{\partial B}{\partial A}.∂A∂RΦ​​=2αΦB∂A∂B​.
+
+Stencil support extends only to the AAA nodes entering
+
+BrB_rBr​
+
+and
+
+Bz.B_z.Bz​.
+
+Hence JΦAJ_{\Phi A}JΦA​ couples center Φ\PhiΦ to:
+
+Plain Text
+A_E
+A_W
+A_N
+A_S
+Show more lines
+
+with coefficients proportional to
+
+αΦ/h.\alpha \Phi/h.αΦ/h.
+6. JAAJ_{AA}JAA​
+
+Diagonal:
+
+−ϵE+ϵW+ϵN+ϵSh2−ϵCri2.-\frac{ \epsilon_E + \epsilon_W + \epsilon_N + \epsilon_S }{h^2} - \frac{\epsilon_C}{r_i^2}.−h2ϵE​+ϵW​+ϵN​+ϵS​​−ri2​ϵC​​.
+
+East:
+
+ϵEh2\frac{\epsilon_E}{h^2}h2ϵE​​
+
+West:
+
+ϵWh2\frac{\epsilon_W}{h^2}h2ϵW​​
+
+North:
+
+ϵNh2\frac{\epsilon_N}{h^2}h2ϵN​​
+
+South:
+
+ϵSh2.\frac{\epsilon_S}{h^2}.h2ϵS​​.
+
+Again 5-point stencil.
+
+7. JAΦJ_{A\Phi}JAΦ​
+
+Comes from
+
+ϵ=1−αΦ2.\epsilon=1-\alpha\Phi^2.ϵ=1−αΦ2.
+
+Derivative:
+
+∂ϵ∂Φ=−2αΦ.\frac{\partial\epsilon}{\partial\Phi} = -2\alpha\Phi.∂Φ∂ϵ​=−2αΦ.
+
+Thus
+
+∂RA∂Φ=−2αΦ(∇hA).\frac{ \partial R_A }{ \partial\Phi } = -2\alpha\Phi \left( \nabla_h A \right).∂Φ∂RA​​=−2αΦ(∇h​A).
+
+Support includes:
+
+Plain Text
+Phi_C
+Phi_E
+Phi_W
+Phi_N
+Phi_S
+Show more lines
+
+because face epsilons depend on adjacent Φ\PhiΦ values.
+
+8. Finite-Difference Jacobian Test
+
+This is the most important verification.
+
+Python
+import numpy as np
+ 
+def jacobian_test(U, residual, matvec):
+ 
+rng = np.random.default_rng(1)
+ 
+p = rng.normal(size=U.shape)
+ 
+eps_values = [
+1e-2,
+1e-3,
+1e-4,
+1e-5,
+1e-6
+]
+ 
+R0 = residual(U)
+ 
+Jp = matvec(U, p)
+ 
+for eps in eps_values:
+ 
+R1 = residual(U + eps*p)
+ 
+err = np.linalg.norm(
+R1 - R0 - eps*Jp
+)
+ 
+print(
+eps,
+err/eps
+)
+Show more lines
+
+Expected:
+
+Plain Text
+eps=1e-2 error~1e-2
+eps=1e-3 error~1e-3
+eps=1e-4 error~1e-4
+Show more lines
+
+Linear decrease confirms the Jacobian.
+
+9. r = 0 Treatment
+
+The axis is special.
+
+Scalar
+
+Regularity:
+
+∂rΦ=0.\partial_r\Phi=0.∂r​Φ=0.
+
+Ghost elimination:
+
+Φ−1,j=Φ1,j.\Phi_{-1,j} = \Phi_{1,j}.Φ−1,j​=Φ1,j​.
+
+Implemented as:
+
+Python
+Phi[0,:] = Phi[1,:]
+Show more lines
+Vector Potential
+
+For finite
+
+Bz=1r∂r(rA),B_z = \frac1r \partial_r(rA),Bz​=r1​∂r​(rA),
+
+require
+
+Aϕ(0,z)=0.A_\phi(0,z)=0.Aϕ​(0,z)=0.
+
+Implement:
+
+Python
+A[0,:] = 0.0
+Show more lines
+
+and never evaluate
+
+Python
+1/r
+Show more lines
+
+at the axis node.
+
+10. Boundary Conditions
+
+Outer radial boundary:
+
+Φ=v\Phi=vΦ=v
+
+or
+
+∂nΦ=0.\partial_n\Phi=0.∂n​Φ=0.
+
+Vector potential:
+
+A=0.A=0.A=0.
+
+Top/bottom:
+
+Python
+Phi[:,0] = Phi[:,1]
+Phi[:,-1] = Phi[:,-2]
+ 
+A[:,0] = 0.0
+A[:,-1] = 0.0
+Show more lines
+
+for homogeneous Neumann/Dirichlet combinations.
+
+With these choices, the discrete energy, residual, Jacobian blocks, finite-difference verification test, and r=0r=0r=0 treatment are all specified consistently enough to implement a Newton-Krylov solver and then add multigrid preconditioning.

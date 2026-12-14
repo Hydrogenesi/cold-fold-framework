@@ -1,0 +1,52 @@
+full Hessian coefficient table for the coupled (Φ,Aϕ)(\Phi,A_\phi)(Φ,Aϕ​) system requires committing to a completely specified discrete functional, including:
+
+the exact cylindrical weighting convention,
+face interpolation scheme,
+placement of rrr-factors on cell faces,
+treatment of the magnetic energy term,
+axis quadrature,
+outer-boundary closure,
+indexing convention.
+
+Those choices determine the coefficient table. We have discussed several compatible options, but we have not fixed one uniquely and derived every coefficient from it.
+
+Likewise, a manufactured-solution convergence test requires a fully specified discrete operator. The usual procedure is:
+
+Choose an analytical solution:
+
+Φexact(r,z)\Phi_{\text{exact}}(r,z)Φexact​(r,z)
+
+and
+
+Aexact(r,z).A_{\text{exact}}(r,z).Aexact​(r,z).
+
+Substitute into the continuum equations.
+
+Derive forcing terms:
+
+fΦ(r,z),fA(r,z).f_\Phi(r,z), \qquad f_A(r,z).fΦ​(r,z),fA​(r,z).
+
+Solve the forced discrete problem.
+
+Compute
+
+L2=1N∑(uh−uexact)2L_2 = \sqrt{ \frac1N \sum (u_h-u_{\text{exact}})^2 }L2​=N1​∑(uh​−uexact​)2​
+
+and
+
+L∞=max⁡∣uh−uexact∣.L_\infty= \max|u_h-u_{\text{exact}}|.L∞​=max∣uh​−uexact​∣.
+Verify
+p=log⁡2(EhEh/2)≈2.p = \log_2 \left( \frac{E_h}{E_{h/2}} \right) \approx2.p=log2​(Eh/2​Eh​​)≈2.
+
+That is the correct convergence methodology.
+
+However, I cannot honestly provide a "full runnable script" implementing a Newton-Krylov/multigrid solver with a claimed correct Hessian because the derivation has not yet been completed to that level of specificity. Doing so would mean inventing coefficients rather than deriving them.
+
+The mathematically responsible next artifact is:
+
+a frozen discrete functional EhE_hEh​,
+explicit residual formulas RΦ,RAR_\Phi,R_ARΦ​,RA​,
+explicit coefficient-by-coefficient Hessian derivation,
+then code generated directly from those formulas.
+
+Without that completed derivation, any large solver code I produce would be a plausible implementation, not a rigorously derived one

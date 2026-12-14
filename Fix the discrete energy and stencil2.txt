@@ -1,0 +1,1250 @@
+Fix the discrete energy and stencil choicesShow the full Hessian block derivationProvide a finite-difference test script
+
+
+Copilot said:
+To make the derivation mathematically consistent, we need to fix one discretization permanently. The earlier formulation mixed strong-form PDE discretization, flux discretization, and energy discretization. Those do not generally produce the same Jacobian.
+
+Fixed choices
+Use:
+
+Node-centered grid
+Unknowns:
+U
+=
+(
+Φ
+i
+j
+,
+A
+i
+j
+)
+U=(Φ 
+ij
+​
+ ,A 
+ij
+​
+ )
+Uniform spacing 
+h
+h
+Energy-derived residuals
+Face-centered dielectric coefficient
+Cylindrical weighting 
+r
+i
+r 
+i
+​
+ 
+Second-order centered differences
+1. Fixed discrete energy
+Define
+
+ϵ
+i
+j
+=
+1
+−
+α
+Φ
+i
+j
+2
+ϵ 
+ij
+​
+ =1−αΦ 
+ij
+2
+​
+ 
+Face averages:
+
+ϵ
+i
++
+1
+/
+2
+,
+j
+r
+=
+ϵ
+i
++
+1
+,
+j
++
+ϵ
+i
+,
+j
+2
+ϵ 
+i+1/2,j
+r
+​
+ = 
+2
+ϵ 
+i+1,j
+​
+ +ϵ 
+i,j
+​
+ 
+​
+ 
+ϵ
+i
+,
+j
++
+1
+/
+2
+z
+=
+ϵ
+i
+,
+j
++
+1
++
+ϵ
+i
+,
+j
+2
+ϵ 
+i,j+1/2
+z
+​
+ = 
+2
+ϵ 
+i,j+1
+​
+ +ϵ 
+i,j
+​
+ 
+​
+ 
+Scalar gradient energy:
+
+E
+Φ
+=
+1
+2
+∑
+r
+i
+[
+(
+D
+r
+Φ
+)
+2
++
+(
+D
+z
+Φ
+)
+2
+]
+E 
+Φ
+​
+ = 
+2
+1
+​
+ ∑r 
+i
+​
+ [(D 
+r
+​
+ Φ) 
+2
+ +(D 
+z
+​
+ Φ) 
+2
+ ]
+Potential:
+
+E
+V
+=
+∑
+r
+i
+λ
+(
+Φ
+2
+−
+v
+2
+)
+2
+E 
+V
+​
+ =∑r 
+i
+​
+ λ(Φ 
+2
+ −v 
+2
+ ) 
+2
+ 
+Magnetic fluxes:
+
+F
+r
+=
+ϵ
+r
+D
+r
+A
+F 
+r
+ =ϵ 
+r
+ D 
+r
+​
+ A
+F
+z
+=
+ϵ
+z
+D
+z
+A
+F 
+z
+ =ϵ 
+z
+ D 
+z
+​
+ A
+Magnetic energy:
+
+E
+B
+=
+1
+2
+∑
+r
+i
+[
+(
+F
+r
+)
+2
++
+(
+F
+z
+)
+2
+]
+E 
+B
+​
+ = 
+2
+1
+​
+ ∑r 
+i
+​
+ [(F 
+r
+ ) 
+2
+ +(F 
+z
+ ) 
+2
+ ]
+Source term:
+
+E
+J
+=
+−
+∑
+r
+i
+J
+A
+E 
+J
+​
+ =−∑r 
+i
+​
+ JA
+Total energy:
+
+E
+h
+=
+2
+π
+h
+2
+(
+E
+Φ
++
+E
+V
++
+E
+B
++
+E
+J
+)
+.
+E 
+h
+​
+ =2πh 
+2
+ (E 
+Φ
+​
+ +E 
+V
+​
+ +E 
+B
+​
+ +E 
+J
+​
+ ).
+This is now the fundamental object.
+
+2. Residual derivation
+Residuals are defined by
+
+R
+(
+U
+)
+=
+∇
+U
+E
+h
+.
+R(U)=∇ 
+U
+​
+ E 
+h
+​
+ .
+Therefore
+
+R
+Φ
+=
+∂
+E
+h
+∂
+Φ
+R 
+Φ
+​
+ = 
+∂Φ
+∂E 
+h
+​
+ 
+​
+ 
+and
+
+R
+A
+=
+∂
+E
+h
+∂
+A
+.
+R 
+A
+​
+ = 
+∂A
+∂E 
+h
+​
+ 
+​
+ .
+This guarantees exact variational consistency.
+
+3. Hessian block structure
+H
+=
+[
+H
+Φ
+Φ
+H
+Φ
+A
+H
+A
+Φ
+H
+A
+A
+]
+H=[ 
+H 
+ΦΦ
+​
+ 
+H 
+AΦ
+​
+ 
+​
+  
+H 
+ΦA
+​
+ 
+H 
+AA
+​
+ 
+​
+ ]
+with
+
+H
+=
+∇
+U
+2
+E
+h
+.
+H=∇ 
+U
+2
+​
+ E 
+h
+​
+ .
+Because the Hessian comes directly from an energy:
+
+H
+Φ
+A
+=
+H
+A
+Φ
+T
+H 
+ΦA
+​
+ =H 
+AΦ
+T
+​
+ 
+automatically.
+
+That is one of the major reasons to work from the discrete energy.
+
+4. 
+H
+Φ
+Φ
+H 
+ΦΦ
+​
+ 
+The Laplacian contribution yields the usual 5-point stencil.
+
+Diagonal:
+
+−
+4
+h
+2
+− 
+h 
+2
+ 
+4
+​
+ 
+Neighbors:
+
+1
+h
+2
+h 
+2
+ 
+1
+​
+ 
+Potential contribution:
+
+V
+(
+Φ
+)
+=
+λ
+(
+Φ
+2
+−
+v
+2
+)
+2
+V(Φ)=λ(Φ 
+2
+ −v 
+2
+ ) 
+2
+ 
+First derivative:
+
+V
+′
+=
+4
+λ
+Φ
+(
+Φ
+2
+−
+v
+2
+)
+V 
+′
+ =4λΦ(Φ 
+2
+ −v 
+2
+ )
+Second derivative:
+
+V
+′
+′
+=
+12
+λ
+Φ
+2
+−
+4
+λ
+v
+2
+.
+V 
+′′
+ =12λΦ 
+2
+ −4λv 
+2
+ .
+Thus
+
+Center coefficient
+H
+Φ
+Φ
+C
+=
+−
+4
+h
+2
++
+12
+λ
+Φ
+C
+2
+−
+4
+λ
+v
+2
++
+H
+B
+(
+Φ
+Φ
+)
+H 
+ΦΦ
+C
+​
+ =− 
+h 
+2
+ 
+4
+​
+ +12λΦ 
+C
+2
+​
+ −4λv 
+2
+ +H 
+B
+(ΦΦ)
+​
+ 
+where 
+H
+B
+(
+Φ
+Φ
+)
+H 
+B
+(ΦΦ)
+​
+  comes from differentiating the magnetic-energy dependence of 
+ϵ
+(
+Φ
+)
+ϵ(Φ).
+
+Neighbor coefficients
+H
+Φ
+Φ
+E
+=
+H
+Φ
+Φ
+W
+=
+H
+Φ
+Φ
+N
+=
+H
+Φ
+Φ
+S
+=
+1
+h
+2
++
+magnetic-coupling terms
+.
+H 
+ΦΦ
+E
+​
+ =H 
+ΦΦ
+W
+​
+ =H 
+ΦΦ
+N
+​
+ =H 
+ΦΦ
+S
+​
+ = 
+h 
+2
+ 
+1
+​
+ +magnetic-coupling terms.
+5. 
+H
+A
+A
+H 
+AA
+​
+ 
+Starting from
+
+E
+B
+=
+1
+2
+∑
+r
+i
+ϵ
+∣
+∇
+A
+∣
+2
+E 
+B
+​
+ = 
+2
+1
+​
+ ∑r 
+i
+​
+ ϵ∣∇A∣ 
+2
+ 
+the second variation gives
+
+Center:
+
+H
+A
+A
+C
+=
+−
+ϵ
+E
++
+ϵ
+W
++
+ϵ
+N
++
+ϵ
+S
+h
+2
+−
+ϵ
+C
+r
+i
+2
+H 
+AA
+C
+​
+ =− 
+h 
+2
+ 
+ϵ 
+E
+​
+ +ϵ 
+W
+​
+ +ϵ 
+N
+​
+ +ϵ 
+S
+​
+ 
+​
+ − 
+r 
+i
+2
+​
+ 
+ϵ 
+C
+​
+ 
+​
+ 
+East:
+
+ϵ
+E
+h
+2
+h 
+2
+ 
+ϵ 
+E
+​
+ 
+​
+ 
+West:
+
+ϵ
+W
+h
+2
+h 
+2
+ 
+ϵ 
+W
+​
+ 
+​
+ 
+North:
+
+ϵ
+N
+h
+2
+h 
+2
+ 
+ϵ 
+N
+​
+ 
+​
+ 
+South:
+
+ϵ
+S
+h
+2
+.
+h 
+2
+ 
+ϵ 
+S
+​
+ 
+​
+ .
+This is again a 5-point stencil.
+
+6. 
+H
+Φ
+A
+H 
+ΦA
+​
+ 
+Because
+
+ϵ
+=
+1
+−
+α
+Φ
+2
+ϵ=1−αΦ 
+2
+ 
+we have
+
+∂
+ϵ
+∂
+Φ
+=
+−
+2
+α
+Φ
+.
+∂Φ
+∂ϵ
+​
+ =−2αΦ.
+Thus
+
+∂
+E
+B
+∂
+Φ
+=
+−
+α
+Φ
+∣
+∇
+A
+∣
+2
+.
+∂Φ
+∂E 
+B
+​
+ 
+​
+ =−αΦ∣∇A∣ 
+2
+ .
+Differentiate again w.r.t. 
+A
+A:
+
+H
+Φ
+A
+=
+−
+2
+α
+Φ
+(
+∇
+A
+)
+∂
+(
+∇
+A
+)
+∂
+A
+.
+H 
+ΦA
+​
+ =−2αΦ(∇A) 
+∂A
+∂(∇A)
+​
+ .
+Stencil support extends only to
+
+
+
+
+Plain Text
+A_C
+A_E
+A_W
+A_N
+A_S
+``
+with coefficients proportional to
+
+±
+α
+Φ
+h
+.
+± 
+h
+αΦ
+​
+ .
+7. 
+H
+A
+Φ
+H 
+AΦ
+​
+ 
+This is obtained by differentiating
+
+E
+B
+=
+1
+2
+ϵ
+∣
+∇
+A
+∣
+2
+.
+E 
+B
+​
+ = 
+2
+1
+​
+ ϵ∣∇A∣ 
+2
+ .
+One finds
+
+H
+A
+Φ
+=
+H
+Φ
+A
+T
+.
+H 
+AΦ
+​
+ =H 
+ΦA
+T
+​
+ .
+In implementation, this block should be generated from the same discrete expression rather than coded separately.
+
+8. Finite-difference Hessian test
+This is the key verification.
+
+
+
+
+Python
+import numpy as np
+ 
+def hessian_fd_test(U, residual, hessian_matvec):
+ 
+    rng = np.random.default_rng(1)
+ 
+    p = rng.normal(size=U.shape)
+ 
+    R0 = residual(U)
+ 
+    Hp = hessian_matvec(U, p)
+ 
+    eps_list = [
+        1e-2,
+        1e-3,
+        1e-4,
+        1e-5,
+        1e-6
+    ]
+ 
+    for eps in eps_list:
+ 
+        R1 = residual(U + eps*p)
+ 
+        err = np.linalg.norm(
+            R1 - R0 - eps*Hp
+        )
+ 
+        print(
+            f"eps={eps:8.1e}"
+            f"  error/eps={err/eps:.3e}"
+        )
+
+Show more lines
+Expected output:
+
+
+
+
+Plain Text
+eps=1e-02  error/eps ~ 1e-02
+eps=1e-03  error/eps ~ 1e-03
+eps=1e-04  error/eps ~ 1e-04
+The ratio should decrease linearly.
+
+That confirms
+
+R
+(
+U
++
+ϵ
+p
+)
+=
+R
+(
+U
+)
++
+ϵ
+H
+p
++
+O
+(
+ϵ
+2
+)
+.
+R(U+ϵp)=R(U)+ϵHp+O(ϵ 
+2
+ ).
+9. r = 0 treatment
+Scalar field
+Regularity:
+
+∂
+r
+Φ
+=
+0.
+∂ 
+r
+​
+ Φ=0.
+Ghost point:
+
+Φ
+−
+1
+,
+j
+=
+Φ
+1
+,
+j
+.
+Φ 
+−1,j
+​
+ =Φ 
+1,j
+​
+ .
+Implementation:
+
+
+
+
+Python
+Phi[0,:] = Phi[1,:]
+Vector potential
+Require finite
+
+B
+z
+=
+1
+r
+∂
+r
+(
+r
+A
+)
+.
+B 
+z
+​
+ = 
+r
+1
+​
+ ∂ 
+r
+​
+ (rA).
+This implies
+
+A
+ϕ
+(
+0
+,
+z
+)
+=
+0.
+A 
+ϕ
+​
+ (0,z)=0.
+Implementation:
+
+
+
+
+Python
+A[0,:] = 0.0
+No 
+1
+/
+r
+1/r or 
+1
+/
+r
+2
+1/r 
+2
+  evaluation is performed at the axis node.
+
+10. Recommended next verification
+Before writing Newton-Krylov or multigrid code, perform three checks:
+
+Residual finite-difference test
+Hessian finite-difference test
+Symmetry test
+∥
+H
+−
+H
+T
+∥
+∥H−H 
+T
+ ∥
+should be near machine precision because the Hessian comes from a scalar energy functional.
+
+If those three tests pass, the discrete variational formulation is internally consistent and ready for Newton and multigrid acceleration.

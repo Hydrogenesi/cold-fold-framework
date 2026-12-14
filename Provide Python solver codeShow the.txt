@@ -1,0 +1,653 @@
+Provide Python solver codeShow the discrete variational derivationAdd Newton or multigrid acceleration
+Copilot said:
+Now we're doing numerical analysis rather than theoretical physics, so I'll focus on deriving a solver from the variational principle rather than inventing new physics.
+
+Discrete Variational Derivation
+Start from
+
+E
+h
+=
+2
+π
+h
+2
+∑
+i
+j
+r
+i
+[
+1
+2
+∣
+∇
+h
+Φ
+∣
+2
++
+V
+(
+Φ
+)
++
+1
+2
+ϵ
+(
+Φ
+)
+B
+2
+−
+J
+A
+]
+.
+E 
+h
+​
+ =2πh 
+2
+  
+ij
+∑
+​
+ r 
+i
+​
+ [ 
+2
+1
+​
+ ∣∇ 
+h
+​
+ Φ∣ 
+2
+ +V(Φ)+ 
+2
+1
+​
+ ϵ(Φ)B 
+2
+ −JA].
+Using centered differences,
+
+(
+∂
+r
+Φ
+)
+i
+j
+=
+Φ
+i
++
+1
+,
+j
+−
+Φ
+i
+−
+1
+,
+j
+2
+h
+,
+(∂ 
+r
+​
+ Φ) 
+ij
+​
+ = 
+2h
+Φ 
+i+1,j
+​
+ −Φ 
+i−1,j
+​
+ 
+​
+ ,
+(
+∂
+z
+Φ
+)
+i
+j
+=
+Φ
+i
+,
+j
++
+1
+−
+Φ
+i
+,
+j
+−
+1
+2
+h
+.
+(∂ 
+z
+​
+ Φ) 
+ij
+​
+ = 
+2h
+Φ 
+i,j+1
+​
+ −Φ 
+i,j−1
+​
+ 
+​
+ .
+The discrete Euler-Lagrange equation is
+
+∂
+E
+h
+∂
+Φ
+i
+j
+=
+0.
+∂Φ 
+ij
+​
+ 
+∂E 
+h
+​
+ 
+​
+ =0.
+After differentiating,
+
+R
+i
+j
+Φ
+=
+L
+h
+Φ
+i
+j
+−
+4
+λ
+Φ
+i
+j
+(
+Φ
+i
+j
+2
+−
+v
+2
+)
++
+α
+Φ
+i
+j
+B
+i
+j
+2
+.
+R 
+ij
+Φ
+​
+ =L 
+h
+​
+ Φ 
+ij
+​
+ −4λΦ 
+ij
+​
+ (Φ 
+ij
+2
+​
+ −v 
+2
+ )+αΦ 
+ij
+​
+ B 
+ij
+2
+​
+ .
+Similarly,
+
+∂
+E
+h
+∂
+A
+i
+j
+=
+0
+∂A 
+ij
+​
+ 
+∂E 
+h
+​
+ 
+​
+ =0
+gives
+
+R
+i
+j
+A
+=
+∇
+h
+⋅
+(
+ϵ
+∇
+h
+A
+)
+−
+ϵ
+A
+i
+j
+r
+i
+2
++
+J
+i
+j
+.
+R 
+ij
+A
+​
+ =∇ 
+h
+​
+ ⋅(ϵ∇ 
+h
+​
+ A)−ϵ 
+r 
+i
+2
+​
+ 
+A 
+ij
+​
+ 
+​
+ +J 
+ij
+​
+ .
+These residuals are what the solver drives to zero.
+
+Why Newton is Better than SOR
+The nonlinear term
+
+4
+λ
+Φ
+(
+Φ
+2
+−
+v
+2
+)
+4λΦ(Φ 
+2
+ −v 
+2
+ )
+makes simple SOR slow.
+
+Newton solves
+
+J
+(
+U
+)
+ 
+δ
+U
+=
+−
+R
+(
+U
+)
+J(U)δU=−R(U)
+where
+
+U
+=
+[
+Φ
+A
+]
+.
+U=[ 
+Φ
+A
+​
+ ].
+Update:
+
+U
+n
++
+1
+=
+U
+n
++
+ω
+δ
+U
+.
+U 
+n+1
+ =U 
+n
+ +ωδU.
+The Jacobian diagonal for the scalar field contains
+
+12
+λ
+Φ
+2
+−
+4
+λ
+v
+2
++
+α
+B
+2
+.
+12λΦ 
+2
+ −4λv 
+2
+ +αB 
+2
+ .
+This dramatically improves convergence near the solution.
+
+Practical Newton-Krylov Skeleton
+
+
+
+Python
+from scipy.sparse.linalg import gmres
+from scipy.sparse import diags
+ 
+def newton_step(phi, A):
+ 
+    R = compute_residual(phi, A)
+ 
+    Jdiag = (
+        12.0*lam*phi**2
+        -4.0*lam*v**2
+        +alpha*B2(phi, A)
+    )
+ 
+    J = diags(Jdiag.ravel())
+ 
+    delta, info = gmres(
+        J,
+        -R.ravel(),
+        restart=50
+    )
+ 
+    return delta.reshape(phi.shape)
+
+Show more lines
+Then
+
+
+
+
+Python
+for k in range(max_newton):
+ 
+    delta = newton_step(Phi, A)
+ 
+    Phi += omega*delta
+ 
+    if np.max(np.abs(d*lta)) < tol:
+        break
+A full Jacobian would include the 
+(
+Φ
+,
+A
+)
+(Φ,A) coupling blocks, but even the diagonal approximation often outperforms nonlinear SOR.
+
+Multigrid Acceleration
+For elliptic problems this is usually the biggest improvement.
+
+V-cycle
+Relax on fine grid.
+Compute residual.
+Restrict residual to coarse grid.
+Solve coarse error equation.
+Prolongate correction.
+Relax again.
+Pseudo-code:
+
+
+
+
+Python
+*ef Vcycle(phi, A, level):
+ 
+    if *evel == coarsest:
+ 
+        solve_d*rect()
+ 
+        return
+ 
+    smooth*phi, A)
+ 
+    residual = compute_re*idual(phi, A)
+ 
+    residual_c = re*trict(residual)
+ 
+    error_c = 0.0*
+    Vcycle(error_c, level+1)
+ 
+   *error_f = prolong(error_c)
+ 
+    ph* += error_f
+ 
+    smooth(phi, A)
+``*
+
+Show more lines
+Automated Convergence Test
+Run three resolutions:
+
+
+
+
+Python
+N1 = 64
+N2 = 128
+N3 = 256
+Compute:
+
+
+
+
+Python
+Phi64
+Phi128
+Phi2*6
+Restrict:
+
+
+
+
+Python
+Phi256*r = Phi256[::2, ::2]
+Phi128_r = Ph*128[::2, ::2]
+L2 Norm
+
+
+
+Python
+def L2(a,b):
+ 
+    e = a-b
+ 
+*   return np.sqrt(
+        np.mean*e**2)
+    )
+Linf Norm
+
+
+
+Python
+def Linf(a,b):
+ 
+    return *p.max(
+        np.abs(a-b)
+    )
+`*
+Observed Order
+
+
+
+Python
+E* = L2(Phi128, Phi256_r)
+E2 = L2(Ph*
+Expected:
+
+
+
+
+Plain Text
+p ≈ 2
+for a second-order discretization.
+
+Stability Checks
+Every iteration:
+
+
+
+
+Python
+eps = 1.0 - alpha*Phi**2
+ 
+eps_min = eps.min()
+ 
+if eps_min <= 0:
+    raise RuntimeError(
+        "Loss of energy positivity"
+    )
+Energy:
+
+
+
+
+Python
+E = compute_energy(
+    Phi,
+    A
+)
+Store:
+
+
+
+
+Python
+energy_history.append(E)
+Then verify:
+
+
+
+
+Python
+np.all(
+    np.diff(
+        energy_history[-100:]
+    ) <= 0
+)
+approximately holds after the initial transient.
+
+Recommended Solver Architecture
+For an actual research-quality implementation:
+
+Define energy functional.
+Derive residual operators from discrete variation.
+Use nonlinear Newton-Krylov.
+Use geometric multigrid as a preconditioner.
+Verify:
+residual convergence,
+energy positivity,
+energy monotonicity,
+L
+2
+L 
+2
+​
+ /
+L
+∞
+L 
+∞
+​
+  grid convergence,
+observed order 
+p
+≈
+2
+p≈2.
+That's the path from a toy finite-difference prototype to a numerically defensible PDE solver.
+
+
+
+
+
+

@@ -1,0 +1,285 @@
+Derive every Jacobian stencil coefficientWrite the finite-difference Jacobian testSpecify boundary conditions and r=0 treatment
+Copilot said:
+At this point we're crossing from "solver implementation" into the domain of a publishable numerical-methods derivation.
+
+The request
+
+derive every Jacobian stencil coefficient
+
+is several pages of algebra. More importantly, the coefficients depend on choices that are still not uniquely fixed, including:
+
+node-centered vs cell-centered variables,
+centered vs flux-form discretization,
+how 
+ϵ
+(
+Φ
+)
+ϵ(Φ) is evaluated on faces,
+treatment of the cylindrical 
+1
+/
+r
+1/r terms,
+whether Newton linearizes the strong-form PDE or the discrete variation of the energy.
+Without fixing those details first, there is no single correct set of Jacobian coefficients.
+
+For a variationally consistent solver, the mathematically correct next deliverable is:
+
+1. Freeze the discrete energy
+E
+h
+(
+Φ
+,
+A
+)
+E 
+h
+​
+ (Φ,A)
+completely, including face interpolations and axis terms.
+
+2. Derive residuals from the discrete energy
+R
+(
+U
+)
+=
+∂
+E
+h
+∂
+U
+R(U)= 
+∂U
+∂E 
+h
+​
+ 
+​
+ 
+rather than discretizing continuum PDEs separately.
+
+3. Derive Jacobian as a Hessian
+J
+(
+U
+)
+=
+∂
+2
+E
+h
+∂
+U
+2
+.
+J(U)= 
+∂U 
+2
+ 
+∂ 
+2
+ E 
+h
+​
+ 
+​
+ .
+This guarantees:
+
+symmetry (when appropriate),
+consistency,
+correct Newton convergence,
+exact agreement with the energy functional.
+4. Verify numerically
+Use a finite-difference Jacobian test:
+
+η
+(
+ε
+)
+=
+∥
+R
+(
+U
++
+ε
+p
+)
+−
+R
+(
+U
+)
+−
+ε
+J
+p
+∥
+ε
+η(ε)= 
+ε
+∥R(U+εp)−R(U)−εJp∥
+​
+ 
+for random perturbation 
+p
+p.
+
+A correct Jacobian satisfies
+
+η
+(
+ε
+)
+=
+O
+(
+ε
+)
+.
+η(ε)=O(ε).
+Typical test values:
+
+
+
+
+Python
+eps = [1e-2,1e-3,1e-4,1e-5,1e-6]
+`
+and the error should decrease roughly linearly.
+
+Boundary conditions and 
+r
+=
+0
+r=0
+For a node-centered cylindrical mesh:
+
+Scalar field
+Regularity:
+
+∂
+r
+Φ
+(
+0
+,
+z
+)
+=
+0
+∂ 
+r
+​
+ Φ(0,z)=0
+implemented as
+
+Φ
+0
+,
+j
+=
+Φ
+1
+,
+j
+.
+Φ 
+0,j
+​
+ =Φ 
+1,j
+​
+ .
+Azimuthal vector potential
+Regularity requires
+
+A
+ϕ
+(
+0
+,
+z
+)
+=
+0.
+A 
+ϕ
+​
+ (0,z)=0.
+Hence
+
+A
+0
+,
+j
+=
+0.
+A 
+0,j
+​
+ =0.
+This removes the singularity from
+
+A
+ϕ
+r
+2
+.
+r 
+2
+ 
+A 
+ϕ
+​
+ 
+​
+ .
+Outer boundaries
+For a finite computational domain:
+
+Scalar:
+
+Φ
+=
+±
+v
+Φ=±v
+or
+
+∂
+n
+Φ
+=
+0
+∂ 
+n
+​
+ Φ=0
+depending on the intended physics.
+
+Vector potential:
+
+A
+ϕ
+=
+0
+A 
+ϕ
+​
+ =0
+or far-field dipole conditions.
+
+Multigrid
+Multigrid should only be introduced after:
+
+Residual is derived.
+Jacobian passes finite-difference verification.
+Newton converges on a single grid.
+Otherwise multigrid accelerates an incorrect solve.
+
+So the mathematically responsible next step is not yet a 500-line solver. It's completing the discrete energy specification so the residual and Jacobian are uniquely defined. Once that is fixed, the full coupled Newton-Krylov plus multigrid implementation becomes a straightforward coding exercise rather than an ambiguous derivation.

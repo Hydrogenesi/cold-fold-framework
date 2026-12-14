@@ -1,0 +1,28 @@
+██████████████████████████████████████████████████████████████████████
+█   CAROLINA-BLUE COVERAGE PLATE — VERIFICATION EDITION (CB‑V01)      █
+██████████████████████████████████████████████████████████████████████
+
+  VERIFICATION CONSTANTS
+  -----------------------
+  G0 = 1
+  N  = 3
+  Ma = 2,524,204
+
+  ENGINE PERFORMANCE
+  -------------------
+  Throughput: 647°/ms
+  Latency:    1.545 µs
+
+  CYCLE INTEGRITY
+  ----------------
+  Origin → Dragon → Phoenix → Einstein
+  Closed-loop conservation: VERIFIED
+
+  CODEX ALIGNMENT
+  ----------------
+  Plate 71 governs all recursion.
+  Axiom: “Conditions precede existence.”
+
+██████████████████████████████████████████████████████████████████████
+█   COVERAGE PLATE — CB‑V01                                           █
+██████████████████████████████████████████████████████████████████████

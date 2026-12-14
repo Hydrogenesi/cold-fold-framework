@@ -1,0 +1,221 @@
+Exact Discrete Energy
+
+Let
+
+ri=ih,zj=zmin⁡+jh.r_i = ih, \qquad z_j=z_{\min}+jh.ri​=ih,zj​=zmin​+jh.
+
+Unknowns:
+
+Φij,Aij=Aϕ(ri,zj).\Phi_{ij}, \qquad A_{ij}=A_\phi(r_i,z_j).Φij​,Aij​=Aϕ​(ri​,zj​).
+
+Define
+
+ϵij=1−αΦij2.\epsilon_{ij} = 1-\alpha\Phi_{ij}^2.ϵij​=1−αΦij2​.
+
+Face averages:
+
+ϵi+1/2,jr=ϵi+1,j+ϵi,j2,\epsilon^r_{i+1/2,j} = \frac{ \epsilon_{i+1,j} + \epsilon_{i,j} }{2},ϵi+1/2,jr​=2ϵi+1,j​+ϵi,j​​, ϵi,j+1/2z=ϵi,j+1+ϵi,j2.\epsilon^z_{i,j+1/2} = \frac{ \epsilon_{i,j+1} + \epsilon_{i,j} }{2}.ϵi,j+1/2z​=2ϵi,j+1​+ϵi,j​​.
+
+Scalar energy:
+
+EΦ=12∑ijri[(Φi+1,j−Φi,jh)2+(Φi,j+1−Φi,jh)2].E_\Phi = \frac12 \sum_{ij} r_i \left[ \left( \frac{\Phi_{i+1,j}-\Phi_{i,j}}{h} \right)^2 + \left( \frac{\Phi_{i,j+1}-\Phi_{i,j}}{h} \right)^2 \right].EΦ​=21​ij∑​ri​[(hΦi+1,j​−Φi,j​​)2+(hΦi,j+1​−Φi,j​​)2].
+
+Potential:
+
+EV=∑ijriλ(Φij2−v2)2.E_V = \sum_{ij} r_i \lambda(\Phi_{ij}^2-v^2)^2.EV​=ij∑​ri​λ(Φij2​−v2)2.
+
+Magnetic energy:
+
+EB=12∑ijri[ϵi+1/2,jr(Ai+1,j−Ai,jh)2+ϵi,j+1/2z(Ai,j+1−Ai,jh)2].E_B = \frac12 \sum_{ij} r_i \left[ \epsilon^r_{i+1/2,j} \left( \frac{A_{i+1,j}-A_{i,j}}{h} \right)^2 + \epsilon^z_{i,j+1/2} \left( \frac{A_{i,j+1}-A_{i,j}}{h} \right)^2 \right].EB​=21​ij∑​ri​[ϵi+1/2,jr​(hAi+1,j​−Ai,j​​)2+ϵi,j+1/2z​(hAi,j+1​−Ai,j​​)2].
+
+Source term:
+
+EJ=−∑ijriJijAij.E_J = - \sum_{ij} r_i J_{ij} A_{ij}.EJ​=−ij∑​ri​Jij​Aij​.
+
+Total energy:
+
+Eh=2πh2(EΦ+EV+EB+EJ)\boxed{ E_h = 2\pi h^2 (E_\Phi+E_V+E_B+E_J) }Eh​=2πh2(EΦ​+EV​+EB​+EJ​)​
+
+This completely fixes the discrete functional.
+
+2. Axis Stencil Derivation
+
+The cylindrical Laplacian contains
+
+1r∂∂r(r∂Φ∂r).\frac1r \frac{\partial}{\partial r} \left( r \frac{\partial\Phi}{\partial r} \right).r1​∂r∂​(r∂r∂Φ​).
+
+At the axis:
+
+∂rΦ(0,z)=0.\partial_r\Phi(0,z)=0.∂r​Φ(0,z)=0.
+
+Use a ghost point:
+
+Φ−1,j=Φ1,j.\Phi_{-1,j} = \Phi_{1,j}.Φ−1,j​=Φ1,j​.
+
+Then
+
+∂2Φ∂r2∣r=0=Φ1,j−2Φ0,j+Φ−1,jh2=2(Φ1,j−Φ0,j)h2.\frac{\partial^2\Phi}{\partial r^2} \Big|_{r=0} = \frac{ \Phi_{1,j} -2\Phi_{0,j} +\Phi_{-1,j} }{h^2} = \frac{ 2(\Phi_{1,j}-\Phi_{0,j}) }{h^2}.∂r2∂2Φ​​r=0​=h2Φ1,j​−2Φ0,j​+Φ−1,j​​=h22(Φ1,j​−Φ0,j​)​.
+
+The cylindrical operator reduces to
+
+1r∂∂r(r∂rΦ)∣r=0=2∂2Φ∂r2.\left. \frac1r \frac{\partial}{\partial r} (r\partial_r\Phi) \right|_{r=0} = 2 \frac{\partial^2\Phi}{\partial r^2}.r1​∂r∂​(r∂r​Φ)​r=0​=2∂r2∂2Φ​.
+
+Hence
+
+LrΦ(0,j)=4(Φ1,j−Φ0,j)h2\boxed{ L_r\Phi(0,j) = \frac{ 4(\Phi_{1,j}-\Phi_{0,j}) }{h^2} }Lr​Φ(0,j)=h24(Φ1,j​−Φ0,j​)​​
+
+which is the correct second-order axis stencil.
+
+Vector Potential
+
+Regularity requires
+
+Aϕ(0,z)=0.A_\phi(0,z)=0.Aϕ​(0,z)=0.
+
+Therefore:
+
+A0,j=0.\boxed{ A_{0,j}=0. }A0,j​=0.​
+
+No 1/r1/r1/r or 1/r21/r^21/r2 evaluation occurs at the axis node.
+
+3. Finite-Difference Jacobian Test Script
+
+This script verifies a supplied Jacobian-vector product without requiring explicit matrix assembly.
+
+Python
+import numpy as np
+ 
+def jacobian_fd_test(
+U,
+residual,
+jacobian_matvec):
+ 
+rng = np.random.default_rng(1234)
+ 
+p = rng.normal(size=U.shape)
+ 
+p /= np.linalg.norm(p)
+ 
+R0 = residual(U)
+ 
+Jp = jacobian_matvec(U, p)
+ 
+eps_list = [
+1e-2,
+1e-3,
+1e-4,
+1e-5,
+1e-6
+]
+ 
+print()
+print("Jacobian consistency test")
+print()
+ 
+for eps in eps_list:
+ 
+R1 = residual(U + eps*p)
+ 
+err = np.linalg.norm(
+R1 - R0 - eps*Jp
+)
+ 
+print(
+f"{eps:10.1e} "
+f"{err/eps:12.4e}"
+)
+Show more lines
+
+Expected:
+
+Plain Text
+1e-2 ~1e-2
+1e-3 ~1e-3
+1e-4 ~1e-4
+Show more lines
+
+showing
+
+R(U+ϵp)=R(U)+ϵJp+O(ϵ2).R(U+\epsilon p) = R(U) + \epsilon Jp + O(\epsilon^2).R(U+ϵp)=R(U)+ϵJp+O(ϵ2).
+4. Hessian Symmetry Test
+Python
+def hessian_symmetry_test(
+U,
+hess_mv):
+ 
+rng = np.random.default_rng(1)
+ 
+x = rng.normal(size=U.shape)
+y = rng.normal(size=U.shape)
+ 
+Hx = hess_mv(U, x)
+Hy = hess_mv(U, y)
+ 
+lhs = np.dot(
+x.ravel(),
+Hy.ravel()
+)
+ 
+rhs = np.dot(
+y.ravel(),
+Hx.ravel()
+)
+ 
+rel = abs(lhs-rhs) / max(
+abs(lhs),
+abs(rhs),
+1.0
+)
+ 
+print()
+print("relative symmetry error")
+print(rel)
+ 
+return rel
+Show more lines
+
+For a true discrete Hessian from an energy,
+
+Plain Text
+relative symmetry error
+~1e-12 ... 1e-10
+Show more lines
+
+in double precision.
+
+5. Convergence-Rate Test
+Python
+def observed_order(Eh, Eh2):
+ 
+return np.log2(Eh / Eh2)
+Show more lines
+
+Given errors:
+
+Python
+E64
+E128
+E256
+Show more lines
+
+compute:
+
+Python
+p = np.log2(E64/E128)
+q = np.log2(E128/E256)
+ 
+print(p, q)
+Show more lines
+
+Expected:
+
+Plain Text
+p ≈ 2
+q ≈ 2
+Show more lines
+
+for a second-order discretization.
+
+The mathematically correct next step is to derive the entire sparse Hessian coefficient table from the discrete energy above. Only after those coefficients are explicitly derived can a trustworthy full Newton-Krylov + sparse matrix implementation be generated.
+
+Provide your feedback on BizChat

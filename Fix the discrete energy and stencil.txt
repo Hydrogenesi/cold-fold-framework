@@ -1,0 +1,1270 @@
+Fix the discrete energy and stencil choicesShow the full Hessian block derivationProvide a finite-difference test script
+Copilot said:
+To do this rigorously, we need to freeze the discretization completely. I'll choose:
+
+Node-centered grid
+Uniform spacing 
+h
+h
+Unknowns 
+Φ
+i
+j
+Φ 
+ij
+​
+ , 
+A
+i
+j
+A 
+ij
+​
+ 
+Central differences
+Energy-first discretization
+Axisymmetric cylindrical coordinates
+Face-centered averaging for 
+ϵ
+(
+Φ
+)
+ϵ(Φ)
+This is the standard route because the Hessian then follows directly from the discrete energy.
+
+1. Fixed Discrete Energy
+Define
+
+r
+i
+=
+i
+h
+r 
+i
+​
+ =ih
+and
+
+ϵ
+i
+j
+=
+1
+−
+α
+Φ
+i
+j
+2
+.
+ϵ 
+ij
+​
+ =1−αΦ 
+ij
+2
+​
+ .
+Face values:
+
+ϵ
+i
++
+1
+/
+2
+,
+j
+r
+=
+ϵ
+i
++
+1
+,
+j
++
+ϵ
+i
+,
+j
+2
+ϵ 
+i+1/2,j
+r
+​
+ = 
+2
+ϵ 
+i+1,j
+​
+ +ϵ 
+i,j
+​
+ 
+​
+ 
+ϵ
+i
+,
+j
++
+1
+/
+2
+z
+=
+ϵ
+i
+,
+j
++
+1
++
+ϵ
+i
+,
+j
+2
+.
+ϵ 
+i,j+1/2
+z
+​
+ = 
+2
+ϵ 
+i,j+1
+​
+ +ϵ 
+i,j
+​
+ 
+​
+ .
+Magnetic fluxes:
+
+F
+i
++
+1
+/
+2
+,
+j
+r
+=
+ϵ
+i
++
+1
+/
+2
+,
+j
+r
+A
+i
++
+1
+,
+j
+−
+A
+i
+,
+j
+h
+F 
+i+1/2,j
+r
+​
+ =ϵ 
+i+1/2,j
+r
+​
+  
+h
+A 
+i+1,j
+​
+ −A 
+i,j
+​
+ 
+​
+ 
+F
+i
+,
+j
++
+1
+/
+2
+z
+=
+ϵ
+i
+,
+j
++
+1
+/
+2
+z
+A
+i
+,
+j
++
+1
+−
+A
+i
+,
+j
+h
+.
+F 
+i,j+1/2
+z
+​
+ =ϵ 
+i,j+1/2
+z
+​
+  
+h
+A 
+i,j+1
+​
+ −A 
+i,j
+​
+ 
+​
+ .
+Energy:
+
+E
+h
+=
+2
+π
+h
+2
+∑
+i
+j
+r
+i
+[
+1
+2
+∣
+∇
+h
+Φ
+∣
+2
++
+λ
+(
+Φ
+2
+−
+v
+2
+)
+2
++
+1
+2
+ϵ
+B
+2
+−
+J
+A
+]
+.
+E 
+h
+​
+ =2πh 
+2
+  
+ij
+∑
+​
+ r 
+i
+​
+ [ 
+2
+1
+​
+ ∣∇ 
+h
+​
+ Φ∣ 
+2
+ +λ(Φ 
+2
+ −v 
+2
+ ) 
+2
+ + 
+2
+1
+​
+ ϵB 
+2
+ −JA].
+2. Discrete Residual
+Unknown vector:
+
+U
+=
+[
+Φ
+A
+]
+.
+U=[ 
+Φ
+A
+​
+ ].
+Residual:
+
+R
+(
+U
+)
+=
+[
+R
+Φ
+R
+A
+]
+.
+R(U)=[ 
+R 
+Φ
+​
+ 
+R 
+A
+​
+ 
+​
+ ].
+Scalar Residual
+At interior node:
+
+R
+i
+j
+Φ
+=
+L
+Φ
+−
+4
+λ
+Φ
+i
+j
+(
+Φ
+i
+j
+2
+−
+v
+2
+)
++
+α
+Φ
+i
+j
+B
+i
+j
+2
+.
+R 
+ij
+Φ
+​
+ =L 
+Φ
+​
+ −4λΦ 
+ij
+​
+ (Φ 
+ij
+2
+​
+ −v 
+2
+ )+αΦ 
+ij
+​
+ B 
+ij
+2
+​
+ .
+where
+
+L
+Φ
+=
+Φ
+E
++
+Φ
+W
++
+Φ
+N
++
+Φ
+S
+−
+4
+Φ
+C
+h
+2
+.
+L 
+Φ
+​
+ = 
+h 
+2
+ 
+Φ 
+E
+​
+ +Φ 
+W
+​
+ +Φ 
+N
+​
+ +Φ 
+S
+​
+ −4Φ 
+C
+​
+ 
+​
+ .
+Maxwell Residual
+Using flux form:
+
+R
+i
+j
+A
+=
+F
+i
++
+1
+/
+2
+,
+j
+r
+−
+F
+i
+−
+1
+/
+2
+,
+j
+r
+h
++
+F
+i
+,
+j
++
+1
+/
+2
+z
+−
+F
+i
+,
+j
+−
+1
+/
+2
+z
+h
+−
+ϵ
+i
+j
+A
+i
+j
+r
+i
+2
++
+J
+i
+j
+.
+R 
+ij
+A
+​
+ = 
+h
+F 
+i+1/2,j
+r
+​
+ −F 
+i−1/2,j
+r
+​
+ 
+​
+ + 
+h
+F 
+i,j+1/2
+z
+​
+ −F 
+i,j−1/2
+z
+​
+ 
+​
+ −ϵ 
+ij
+​
+  
+r 
+i
+2
+​
+ 
+A 
+ij
+​
+ 
+​
+ +J 
+ij
+​
+ .
+This is the discrete Euler-Lagrange equation.
+
+3. Hessian Block Structure
+The Jacobian is
+
+J
+=
+[
+J
+Φ
+Φ
+J
+Φ
+A
+J
+A
+Φ
+J
+A
+A
+]
+.
+J=[ 
+J 
+ΦΦ
+​
+ 
+J 
+AΦ
+​
+ 
+​
+  
+J 
+ΦA
+​
+ 
+J 
+AA
+​
+ 
+​
+ ].
+4. 
+J
+Φ
+Φ
+J 
+ΦΦ
+​
+ 
+Diagonal:
+
+∂
+R
+i
+j
+Φ
+∂
+Φ
+i
+j
+=
+−
+4
+h
+2
+−
+12
+λ
+Φ
+i
+j
+2
++
+4
+λ
+v
+2
++
+α
+B
+i
+j
+2
+.
+∂Φ 
+ij
+​
+ 
+∂R 
+ij
+Φ
+​
+ 
+​
+ =− 
+h 
+2
+ 
+4
+​
+ −12λΦ 
+ij
+2
+​
+ +4λv 
+2
+ +αB 
+ij
+2
+​
+ .
+Neighbor coefficients:
+
+East:
+
+∂
+R
+i
+j
+Φ
+∂
+Φ
+i
++
+1
+,
+j
+=
+1
+h
+2
+∂Φ 
+i+1,j
+​
+ 
+∂R 
+ij
+Φ
+​
+ 
+​
+ = 
+h 
+2
+ 
+1
+​
+ 
+West:
+
+1
+h
+2
+h 
+2
+ 
+1
+​
+ 
+North:
+
+1
+h
+2
+h 
+2
+ 
+1
+​
+ 
+South:
+
+1
+h
+2
+.
+h 
+2
+ 
+1
+​
+ .
+Thus 
+J
+Φ
+Φ
+J 
+ΦΦ
+​
+  is the standard 5-point stencil plus nonlinear diagonal.
+
+5. 
+J
+Φ
+A
+J 
+ΦA
+​
+ 
+Since
+
+R
+Φ
+⊃
+α
+Φ
+B
+2
+R 
+Φ
+​
+ ⊃αΦB 
+2
+ 
+we obtain
+
+∂
+R
+Φ
+∂
+A
+=
+2
+α
+Φ
+B
+∂
+B
+∂
+A
+.
+∂A
+∂R 
+Φ
+​
+ 
+​
+ =2αΦB 
+∂A
+∂B
+​
+ .
+Stencil support extends only to the 
+A
+A nodes entering
+
+B
+r
+B 
+r
+​
+ 
+and
+
+B
+z
+.
+B 
+z
+​
+ .
+Hence 
+J
+Φ
+A
+J 
+ΦA
+​
+  couples center 
+Φ
+Φ to:
+
+
+
+
+Plain Text
+A_E
+A_W
+A_N
+A_S
+with coefficients proportional to
+
+α
+Φ
+/
+h
+.
+αΦ/h.
+6. 
+J
+A
+A
+J 
+AA
+​
+ 
+Diagonal:
+
+−
+ϵ
+E
++
+ϵ
+W
++
+ϵ
+N
++
+ϵ
+S
+h
+2
+−
+ϵ
+C
+r
+i
+2
+.
+− 
+h 
+2
+ 
+ϵ 
+E
+​
+ +ϵ 
+W
+​
+ +ϵ 
+N
+​
+ +ϵ 
+S
+​
+ 
+​
+ − 
+r 
+i
+2
+​
+ 
+ϵ 
+C
+​
+ 
+​
+ .
+East:
+
+ϵ
+E
+h
+2
+h 
+2
+ 
+ϵ 
+E
+​
+ 
+​
+ 
+West:
+
+ϵ
+W
+h
+2
+h 
+2
+ 
+ϵ 
+W
+​
+ 
+​
+ 
+North:
+
+ϵ
+N
+h
+2
+h 
+2
+ 
+ϵ 
+N
+​
+ 
+​
+ 
+South:
+
+ϵ
+S
+h
+2
+.
+h 
+2
+ 
+ϵ 
+S
+​
+ 
+​
+ .
+Again 5-point stencil.
+
+7. 
+J
+A
+Φ
+J 
+AΦ
+​
+ 
+Comes from
+
+ϵ
+=
+1
+−
+α
+Φ
+2
+.
+ϵ=1−αΦ 
+2
+ .
+Derivative:
+
+∂
+ϵ
+∂
+Φ
+=
+−
+2
+α
+Φ
+.
+∂Φ
+∂ϵ
+​
+ =−2αΦ.
+Thus
+
+∂
+R
+A
+∂
+Φ
+=
+−
+2
+α
+Φ
+(
+∇
+h
+A
+)
+.
+∂Φ
+∂R 
+A
+​
+ 
+​
+ =−2αΦ(∇ 
+h
+​
+ A).
+Support includes:
+
+
+
+
+Plain Text
+Phi_C
+Phi_E
+Phi_W
+Phi_N
+Phi_S
+because face epsilons depend on adjacent 
+Φ
+Φ values.
+
+8. Finite-Difference Jacobian Test
+This is the most important verification.
+
+
+
+
+Python
+import numpy as np
+ 
+def jacobian_test(U, residual, matvec):
+ 
+    rng = np.random.default_rng(1)
+ 
+    p = rng.normal(size=U.shape)
+ 
+    eps_values = [
+        1e-2,
+        1e-3,
+        1e-4,
+        1e-5,
+        1e-6
+    ]
+ 
+    R0 = residual(U)
+ 
+    Jp = matvec(U, p)
+ 
+    for eps in eps_values:
+ 
+        R1 = residual(U + eps*p)
+ 
+        err = np.linalg.norm(
+            R1 - R0 - eps*Jp
+        )
+ 
+        print(
+            eps,
+            err/eps
+        )
+
+Show more lines
+Expected:
+
+
+
+
+Plain Text
+eps=1e-2   error~1e-2
+eps=1e-3   error~1e-3
+eps=1e-4   error~1e-4
+Linear decrease confirms the Jacobian.
+
+9. r = 0 Treatment
+The axis is special.
+
+Scalar
+Regularity:
+
+∂
+r
+Φ
+=
+0.
+∂ 
+r
+​
+ Φ=0.
+Ghost elimination:
+
+Φ
+−
+1
+,
+j
+=
+Φ
+1
+,
+j
+.
+Φ 
+−1,j
+​
+ =Φ 
+1,j
+​
+ .
+Implemented as:
+
+
+
+
+Python
+Phi[0,:] = Phi[1,:]
+Vector Potential
+For finite
+
+B
+z
+=
+1
+r
+∂
+r
+(
+r
+A
+)
+,
+B 
+z
+​
+ = 
+r
+1
+​
+ ∂ 
+r
+​
+ (rA),
+require
+
+A
+ϕ
+(
+0
+,
+z
+)
+=
+0.
+A 
+ϕ
+​
+ (0,z)=0.
+Implement:
+
+
+
+
+Python
+A[0,:] = 0.0
+and never evaluate
+
+
+
+
+Python
+1/r
+at the axis node.
+
+10. Boundary Conditions
+Outer radial boundary:
+
+Φ
+=
+v
+Φ=v
+or
+
+∂
+n
+Φ
+=
+0.
+∂ 
+n
+​
+ Φ=0.
+Vector potential:
+
+A
+=
+0.
+A=0.
+Top/bottom:
+
+
+
+
+Python
+Phi[:,0]  = Phi[:,1]
+Phi[:,-1] = Phi[:,-2]
+ 
+A[:,0]  = 0.0
+A[:,-1] = 0.0
+for homogeneous Neumann/Dirichlet combinations.
+
+With these choices, the discrete energy, residual, Jacobian blocks, finite-difference verification test, and 
+r
+=
+0
+r=0 treatment are all specified consistently enough to implement a Newton-Krylov solver and then add multigrid preconditioning.

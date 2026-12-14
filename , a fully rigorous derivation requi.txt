@@ -1,0 +1,202 @@
+, a fully rigorous derivation requires several pages of algebra. The most useful next step is to expand the mixed Hessian block HΦAH_{\Phi A}HΦA​ and provide a finite-difference verification script that checks both:
+
+Jacobian consistency
+Hessian symmetry
+
+for the discretization we've frozen.
+
+Face-based magnetic energy
+
+Take the magnetic part of the discrete energy:
+
+EB=12∑ijri[ϵi+1/2,jr(Ai+1,j−Ai,jh)2+ϵi,j+1/2z(Ai,j+1−Ai,jh)2]E_B = \frac12 \sum_{ij} r_i \left[ \epsilon^r_{i+1/2,j} \left( \frac{A_{i+1,j}-A_{i,j}}{h} \right)^2 + \epsilon^z_{i,j+1/2} \left( \frac{A_{i,j+1}-A_{i,j}}{h} \right)^2 \right]EB​=21​ij∑​ri​[ϵi+1/2,jr​(hAi+1,j​−Ai,j​​)2+ϵi,j+1/2z​(hAi,j+1​−Ai,j​​)2]
+
+with
+
+ϵi+1/2,jr=1−α2(Φi+1,j2+Φi,j2)\epsilon^r_{i+1/2,j} = 1-\frac{\alpha}{2} \left( \Phi_{i+1,j}^2 + \Phi_{i,j}^2 \right)ϵi+1/2,jr​=1−2α​(Φi+1,j2​+Φi,j2​)
+
+and similarly in the zzz-direction.
+
+Mixed Hessian HΦAH_{\Phi A}HΦA​
+
+Consider one radial face.
+
+ΔAr=Ai+1,j−Ai,j.\Delta A_r = A_{i+1,j}-A_{i,j}.ΔAr​=Ai+1,j​−Ai,j​.
+
+Contribution:
+
+EBr=12riϵrΔAr2h2.E^r_B = \frac12 r_i \epsilon^r \frac{\Delta A_r^2}{h^2}.EBr​=21​ri​ϵrh2ΔAr2​​.
+
+Differentiating with respect to Φi,j\Phi_{i,j}Φi,j​:
+
+∂EBr∂Φi,j=−riα2Φi,jΔAr2h2.\frac{\partial E^r_B} {\partial\Phi_{i,j}} = -r_i \frac{\alpha}{2} \Phi_{i,j} \frac{\Delta A_r^2}{h^2}.∂Φi,j​∂EBr​​=−ri​2α​Φi,j​h2ΔAr2​​.
+
+Differentiating again w.r.t. Ai,jA_{i,j}Ai,j​:
+
+∂2EBr∂Φi,j∂Ai,j=riαΦi,jΔArh2.\frac{ \partial^2E^r_B }{ \partial\Phi_{i,j} \partial A_{i,j} } = r_i \alpha \Phi_{i,j} \frac{ \Delta A_r }{h^2}.∂Φi,j​∂Ai,j​∂2EBr​​=ri​αΦi,j​h2ΔAr​​.
+
+For Ai+1,jA_{i+1,j}Ai+1,j​:
+
+∂2EBr∂Φi,j∂Ai+1,j=−riαΦi,jΔArh2.\frac{ \partial^2E^r_B }{ \partial\Phi_{i,j} \partial A_{i+1,j} } = - r_i \alpha \Phi_{i,j} \frac{ \Delta A_r }{h^2}.∂Φi,j​∂Ai+1,j​∂2EBr​​=−ri​αΦi,j​h2ΔAr​​.
+
+The north/south faces generate equivalent terms.
+
+Thus HΦAH_{\Phi A}HΦA​ contains only face-neighbor couplings.
+
+Corresponding HAΦH_{A\Phi}HAΦ​
+
+Because the system is derived from a scalar energy:
+
+HAΦ=HΦAT.H_{A\Phi} = H_{\Phi A}^{T}.HAΦ​=HΦAT​.
+
+Therefore you should never hand-code both blocks independently.
+
+Generate:
+
+Python
+H_Aphi = H_phiA.transpose()
+Show more lines
+
+or derive both automatically from the same energy routine.
+
+r = 0 treatment
+
+The earlier discussion fixed:
+
+Aϕ(0,z)=0A_\phi(0,z)=0Aϕ​(0,z)=0
+
+and
+
+∂rΦ(0,z)=0.\partial_r\Phi(0,z)=0.∂r​Φ(0,z)=0.
+
+Implementation:
+
+Python
+Phi[0,:] = Phi[1,:]
+A[0,:] = 0.0
+Show more lines
+
+For face coefficients adjacent to the axis:
+
+Python
+r[0] = 0
+Show more lines
+
+but the first active stencil row should use
+
+Python
+i = 1
+Show more lines
+
+so that no division by zero occurs.
+
+Finite-Difference Jacobian Test Script
+Python
+import numpy as np
+ 
+def jacobian_fd_test(U,
+residual,
+jacobian_matvec):
+ 
+rng = np.random.default_rng(1234)
+ 
+p = rng.normal(size=U.shape)
+ 
+p /= np.linalg.norm(p)
+ 
+R0 = residual(U)
+ 
+Jp = jacobian_matvec(U, p)
+ 
+eps_list = [
+1e-2,
+1e-3,
+1e-4,
+1e-5,
+1e-6
+]
+ 
+print()
+print("Jacobian test")
+print()
+ 
+for eps in eps_list:
+ 
+R1 = residual(U + eps*p)
+ 
+err = np.linalg.norm(
+R1
+- R0
+- eps*Jp
+)
+ 
+print(
+f"eps={eps:10.1e}"
+f" error={err:12.4e}"
+f" error/eps={err/eps:12.4e}"
+)
+Show more lines
+
+Expected:
+
+Plain Text
+error/eps ~ O(eps)
+Show more lines
+Hessian Symmetry Test
+
+For a variational discretization:
+
+H=HT.H = H^T.H=HT.
+
+Numerical check:
+
+Python
+def symmetry_test(
+U,
+hessian_matvec):
+ 
+rng = np.random.default_rng(321)
+ 
+x = rng.normal(size=U.shape)
+y = rng.normal(size=U.shape)
+ 
+Hx = hessian_matvec(U,x)
+Hy = hessian_matvec(U,y)
+ 
+lhs = np.dot(
+x.ravel(),
+Hy.ravel()
+)
+ 
+rhs = np.dot(
+Show more lines
+
+Expected:
+
+Plain Text
+relative error ~ 1e-12 ... 1e-10
+Show more lines
+
+for double precision.
+
+Acceptance Criteria
+
+A numerically consistent implementation should satisfy:
+
+Plain Text
+Jacobian FD test:
+error/eps ↓ linearly
+ 
+Hessian symmetry:
+||H-Hᵀ|| ≈ machine precision
+ 
+epsilon_min > 0
+ 
+Residual → 0
+ 
+Energy converges to stationary value
+ 
+Observed grid order ≈ 2
+Show more lines
+
+Only after these tests pass is it worth adding Newton–Krylov solves or a multigrid preconditioner, because at that point the discrete variational formulation has been verified independently of the physics.

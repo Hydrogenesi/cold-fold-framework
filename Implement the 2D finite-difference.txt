@@ -1,0 +1,2118 @@
+Implement the 2D finite-difference solver Implement the 2D finite-difference solverDerive the discrete energy functionalAdd convergence and stability tests
+Copilot said:
+This is a worthwhile numerical exercise, but I need to be careful about the distinction between implementing a solver and validating a physical theory.
+
+I can provide a finite-difference implementation for the toy model we've constructed, but I cannot claim it tests reality yet. The model remains speculative and has not been derived from established nuclear or electromagnetic theory.
+
+Discrete equations
+Using cylindrical coordinates 
+(
+r
+,
+z
+)
+(r,z) with axial symmetry,
+
+Φ
+=
+Φ
+(
+r
+,
+z
+)
+Φ=Φ(r,z)
+and
+
+A
+ϕ
+=
+A
+(
+r
+,
+z
+)
+.
+A 
+ϕ
+​
+ =A(r,z).
+Define
+
+ϵ
+(
+Φ
+)
+=
+1
+−
+α
+Φ
+2
+.
+ϵ(Φ)=1−αΦ 
+2
+ .
+The continuum equations are
+
+∇
+2
+Φ
+=
+4
+λ
+(
+Φ
+2
+−
+v
+2
+)
+Φ
+−
+α
+Φ
+B
+2
+∇ 
+2
+ Φ=4λ(Φ 
+2
+ −v 
+2
+ )Φ−αΦB 
+2
+ 
+and
+
+∇
+⋅
+(
+ϵ
+(
+Φ
+)
+∇
+A
+)
+=
+J
+.
+∇⋅(ϵ(Φ)∇A)=J.
+Second-order finite differences
+For uniform grid spacing 
+h
+h,
+
+∇
+2
+Φ
+i
+j
+=
+Φ
+i
++
+1
+,
+j
++
+Φ
+i
+−
+1
+,
+j
++
+Φ
+i
+,
+j
++
+1
++
+Φ
+i
+,
+j
+−
+1
+−
+4
+Φ
+i
+j
+h
+2
+.
+∇ 
+2
+ Φ 
+ij
+​
+ = 
+h 
+2
+ 
+Φ 
+i+1,j
+​
+ +Φ 
+i−1,j
+​
+ +Φ 
+i,j+1
+​
+ +Φ 
+i,j−1
+​
+ −4Φ 
+ij
+​
+ 
+​
+ .
+Similarly for 
+A
+A.
+
+Discrete energy functional
+A stable choice is
+
+E
+=
+∑
+i
+j
+[
+1
+2
+∣
+∇
+Φ
+∣
+2
++
+λ
+(
+Φ
+2
+−
+v
+2
+)
+2
++
+1
+2
+ϵ
+(
+Φ
+)
+∣
+∇
+A
+∣
+2
+−
+J
+A
+]
+h
+2
+.
+E= 
+ij
+∑
+​
+ [ 
+2
+1
+​
+ ∣∇Φ∣ 
+2
+ +λ(Φ 
+2
+ −v 
+2
+ ) 
+2
+ + 
+2
+1
+​
+ ϵ(Φ)∣∇A∣ 
+2
+ −JA]h 
+2
+ .
+Discrete gradients:
+
+∣
+∇
+Φ
+∣
+2
+=
+(
+Φ
+i
++
+1
+,
+j
+−
+Φ
+i
+j
+h
+)
+2
++
+(
+Φ
+i
+,
+j
++
+1
+−
+Φ
+i
+j
+h
+)
+2
+.
+∣∇Φ∣ 
+2
+ =( 
+h
+Φ 
+i+1,j
+​
+ −Φ 
+ij
+​
+ 
+​
+ ) 
+2
+ +( 
+h
+Φ 
+i,j+1
+​
+ −Φ 
+ij
+​
+ 
+​
+ ) 
+2
+ .
+This energy is bounded below if:
+
+λ
+>
+0
+λ>0
+and
+
+ϵ
+(
+Φ
+)
+>
+0.
+ϵ(Φ)>0.
+Therefore,
+
+1
+−
+α
+Φ
+2
+>
+0
+1−αΦ 
+2
+ >0
+must hold everywhere.
+
+That is your first stability criterion.
+
+Complete prototype solver
+
+
+
+Python
+import numpy as np
+import matplotlib.pyplot as plt
+ 
+# ------------------------
+# parameters
+# ------------------------
+ 
+N = 200
+L = 10.0
+ 
+h = 2.0 * L / (N - 1)
+ 
+lam = 1.0
+v = 1.0
+alpha = 0.2
+ 
+max_iter = 5000
+tol = 1e-8
+omega = 0.8
+ 
+# ------------------------
+# grid
+# ------------------------
+ 
+r = np.linspace(-L, L, N)
+z = np.linspace(-L, L, N)
+ 
+R, Z = np.meshgrid(r, z, indexing="ij")
+ 
+# ------------------------
+# fields
+# ------------------------
+ 
+Phi = v * np.tanh(
+    (np.sqrt(R**2 + Z**2) - 2.0)
+)
+ 
+A = np.zeros((N, N))
+ 
+# ------------------------
+# dipole current source
+# ------------------------
+ 
+sigma = 1.0
+ 
+J = np.exp(
+    -(R**2 + Z**2) / sigma**2
+)
+ 
+# ------------------------
+# helper
+# ------------------------
+ 
+def laplacian(F):
+ 
+    Lp = np.zeros_like(F)
+ 
+    Lp[1:-1,1:-1] = (
+        F[2:,1:-1]
+        + F[:-2,1:-1]
+        + F[1:-1,2:]
+        + F[1:-1,:-2]
+        - 4.0 * F[1:-1,1:-1]
+    ) / h**2
+ 
+    return Lp
+ 
+# ------------------------
+# iteration
+# ------------------------
+ 
+energy_history = []
+ 
+for step in range(max_iter):
+ 
+    Phi_old = Phi.copy()
+    A_old = A.copy()
+ 
+    eps = 1.0 - alpha * Phi**2
+ 
+    # positivity check
+ 
+    if np.min(eps) <= 0:
+        raise RuntimeError(
+            "epsilon became negative"
+        )
+ 
+    # magnetic field surrogate
+ 
+    dAr = np.gradient(A, h, axis=0)
+    dAz = np.gradient(A, h, axis=1)
+ 
+    B2 = dAr**2 + dAz**2
+ 
+    # Phi update
+ 
+    rhs_phi = (
+        4.0 * lam * (Phi**2 - v**2) * Phi
+        - alpha * Phi * B2
+    )
+ 
+    Phi[1:-1,1:-1] += omega * (
+        laplacian(Phi)[1:-1,1:-1]
+        - rhs_phi[1:-1,1:-1]
+    )
+ 
+    # epsilon
+ 
+    eps = 1.0 - alpha * Phi**2
+ 
+    # A update
+ 
+    rhs_A = J
+ 
+    A[1:-1,1:-1] += omega * (
+        eps[1:-1,1:-1]
+        * laplacian(A)[1:-1,1:-1]
+        - rhs_A[1:-1,1:-1]
+    )
+ 
+    # energy
+ 
+    dPr = np.gradient(Phi, h, axis=0)
+    dPz = np.gradient(Phi, h, axis=1)
+ 
+    gradPhi2 = dPr**2 + dPz**2
+ 
+    dAr = np.gradient(A, h, axis=0)
+    dAz = np.gradient(A, h, axis=1)
+ 
+    gradA2 = dAr**2 + dAz**2
+ 
+    energy_density = (
+        0.5 * gradPhi2
+        + lam * (Phi**2 - v**2)**2
+        + 0.5 * eps * gradA2
+        - J * A
+    )
+ 
+    E = np.sum(energy_density) * h**2
+ 
+    energy_history.append(E)
+ 
+    residual = max(
+        np.max(np.abs(Phi - Phi_old)),
+        np.max(np.abs(A - A_old))
+    )
+ 
+    if residual < tol:
+        print("converged:", step)
+        break
+ 
+# ------------------------
+# plots
+# ------------------------
+ 
+plt.figure()
+plt.imshow(
+    Phi,
+    extent=[-L,L,-L,L],
+    origin="lower"
+)
+plt.colorbar()
+plt.title("Phi")
+ 
+plt.figure()
+plt.imshow(
+    energy_density,
+    extent=[-L,L,-L,L],
+    origin="lower"
+)
+plt.colorbar()
+plt.title("Energy Density")
+ 
+plt.figure()
+plt.plot(energy_history)
+plt.title("Energy Convergence")
+ 
+plt.show()
+
+Show more lines
+Convergence tests
+A solver should satisfy:
+
+Residual convergence
+R
+n
+=
+max
+⁡
+∣
+Φ
+n
++
+1
+−
+Φ
+n
+∣
+R 
+n
+​
+ =max∣Φ 
+n+1
+​
+ −Φ 
+n
+​
+ ∣
+and
+
+R
+n
+→
+0.
+R 
+n
+​
+ →0.
+Already implemented via:
+
+
+
+
+Python
+residual < tol
+Grid convergence
+Repeat at
+
+
+
+
+Python
+N = 100
+N = 200
+N = 400
+and verify:
+
+Φ
+400
+−
+Φ
+200
+Φ 
+400
+​
+ −Φ 
+200
+​
+ 
+is significantly smaller than
+
+Φ
+200
+−
+Φ
+100
+.
+Φ 
+200
+​
+ −Φ 
+100
+​
+ .
+For a second-order scheme:
+
+error
+∝
+h
+2
+.
+error∝h 
+2
+ .
+Stability tests
+Energy positivity
+Require
+
+
+
+
+Python
+np.min(eps) > 0
+equivalent to
+
+1
+−
+α
+Φ
+2
+>
+0.
+1−αΦ 
+2
+ >0.
+If violated, the electromagnetic sector becomes ghost-like and the theory becomes unstable.
+
+Energy monotonicity
+For relaxation iterations,
+
+E
+n
++
+1
+≤
+E
+n
+E 
+n+1
+​
+ ≤E 
+n
+​
+ 
+should hold approximately.
+
+Plotting energy_history reveals whether the iteration approaches a stationary minimum.
+
+Linear stability
+After convergence:
+
+Φ
+=
+Φ
+0
++
+δ
+Φ
+.
+Φ=Φ 
+0
+​
+ +δΦ.
+The local effective mass is
+
+m
+e
+f
+f
+2
+=
+4
+λ
+(
+3
+Φ
+0
+2
+−
+v
+2
+)
+−
+α
+B
+2
+.
+m 
+eff
+2
+​
+ =4λ(3Φ 
+0
+2
+​
+ −v 
+2
+ )−αB 
+2
+ .
+Require
+
+m
+e
+f
+f
+2
+>
+0
+m 
+eff
+2
+​
+ >0
+through most of the domain. Negative regions indicate growing modes and possible instability.
+
+So the next mathematically meaningful step is not more coding, but extracting observables from the converged solution: dipole moment, interface radius, energy-shell structure, and the scaling exponents needed for comparison across physical scales.
+
+
+
+
+
+You said:
+Correct the nonlinear update schemeAdd a proper cylindrical dipole operatorCompute grid-convergence error norms
+Copilot said:
+You're right to push on those three points. The previous prototype has three numerical issues:
+
+The nonlinear update is not a consistent relaxation of the Euler-Lagrange equations.
+The "dipole" operator was just a Cartesian surrogate for 
+A
+ϕ
+A 
+ϕ
+​
+ .
+Grid convergence should be measured with proper 
+L
+2
+L 
+2
+​
+  and 
+L
+∞
+L 
+∞
+​
+  error norms.
+1. Correct nonlinear update
+Instead of
+
+
+
+
+Python
+Phi += omega*(laplacian(Phi) - rhs_phi)
+use the actual discretized field equation.
+
+For
+
+∇
+2
+Φ
+=
+4
+λ
+(
+Φ
+2
+−
+v
+2
+)
+Φ
+−
+α
+Φ
+B
+2
+∇ 
+2
+ Φ=4λ(Φ 
+2
+ −v 
+2
+ )Φ−αΦB 
+2
+ 
+the finite-difference stencil gives
+
+Φ
+i
+j
+=
+Φ
+E
++
+Φ
+W
++
+Φ
+N
++
+Φ
+S
+−
+h
+2
+R
+(
+Φ
+i
+j
+)
+4
+Φ 
+ij
+​
+ = 
+4
+Φ 
+E
+​
+ +Φ 
+W
+​
+ +Φ 
+N
+​
+ +Φ 
+S
+​
+ −h 
+2
+ R(Φ 
+ij
+​
+ )
+​
+ 
+where
+
+R
+(
+Φ
+)
+=
+4
+λ
+(
+Φ
+2
+−
+v
+2
+)
+Φ
+−
+α
+Φ
+B
+2
+.
+R(Φ)=4λ(Φ 
+2
+ −v 
+2
+ )Φ−αΦB 
+2
+ .
+Use nonlinear Gauss-Seidel:
+
+
+
+
+Python
+for i in range(1,N-1):
+    for j in range(1,N-1):
+ 
+        rhs = (
+            4.0*lam*(Phi[i,j]**2-v**2)*Phi[i,j]
+            - alpha*Phi[i,j]*B2[i,j]
+        )
+ 
+        phi_new = (
+            Phi[i+1,j]
+            + Phi[i-1,j]
+            + Phi[i,j+1]
+            + Phi[i,j-1]
+            - h*h*rhs
+        )/4.0
+ 
+        Phi[i,j] = (
+            (1.0-omega)*Phi[i,j]
+            + omega*phi_new
+        )
+
+Show more lines
+This is a genuine nonlinear SOR step.
+
+2. Proper cylindrical dipole operator
+For axisymmetry with
+
+A
+ϕ
+(
+r
+,
+z
+)
+A 
+ϕ
+​
+ (r,z)
+the magnetic field is
+
+B
+r
+=
+−
+∂
+A
+ϕ
+∂
+z
+B 
+r
+​
+ =− 
+∂z
+∂A 
+ϕ
+​
+ 
+​
+ 
+and
+
+B
+z
+=
+1
+r
+∂
+(
+r
+A
+ϕ
+)
+∂
+r
+.
+B 
+z
+​
+ = 
+r
+1
+​
+  
+∂r
+∂(rA 
+ϕ
+​
+ )
+​
+ .
+The correct operator is
+
+∂
+r
+2
+A
+ϕ
++
+1
+r
+∂
+r
+A
+ϕ
++
+∂
+z
+2
+A
+ϕ
+−
+A
+ϕ
+r
+2
+.
+∂ 
+r
+2
+​
+ A 
+ϕ
+​
+ + 
+r
+1
+​
+ ∂ 
+r
+​
+ A 
+ϕ
+​
+ +∂ 
+z
+2
+​
+ A 
+ϕ
+​
+ − 
+r 
+2
+ 
+A 
+ϕ
+​
+ 
+​
+ .
+That last term is missing in the prototype and is essential.
+
+Implement:
+
+
+
+
+Python
+def cylindrical_A_operator(A):
+ 
+    op = np.zeros_like(A)
+ 
+    for i in range(1,N-1):
+ 
+        r = Raxis[i]
+ 
+        for j in range(1,N-1):
+ 
+            Arr = (
+                A[i+1,j]
+                -2*A[i,j]
+                +A[i-1,j]
+            )/h**2
+ 
+            Azz = (
+                A[i,j+1]
+                -2*A[i,j]
+                +A[i,j-1]
+            )/h**2
+ 
+            Ar = (
+                A[i+1,j]
+                -A[i-1,j]
+            )/(2*h)
+ 
+            op[i,j] = (
+                Arr
+                + Azz
+                + Ar/r
+                - A[i,j]/r**2
+            )
+ 
+    return op
+
+Show more lines
+The Maxwell equation becomes
+
+∇
+ϕ
+2
+A
+ϕ
+=
+J
+ϕ
+/
+ϵ
+(
+Φ
+)
+.
+∇ 
+ϕ
+2
+​
+ A 
+ϕ
+​
+ =J 
+ϕ
+​
+ /ϵ(Φ).
+3. Correct magnetic field computation
+Compute
+
+
+
+
+Python
+Br = -(A[:,2:] - A[:,:-2])/(2*h)
+ 
+Bz = (
+    ((R*A)[2:,:] - (R*A)[:-2,:])
+    /(2*h)
+)/R[1:-1,:]
+ 
+giving
+
+
+
+
+Python
+B2 = Br**2 + Bz**2
+This is the actual dipole-sector energy.
+
+4. Discrete energy functional
+For cylindrical symmetry the volume element is
+
+d
+V
+=
+2
+π
+r
+ 
+d
+r
+ 
+d
+z
+.
+dV=2πrdrdz.
+The energy is
+
+E
+=
+2
+π
+∫
+r
+[
+1
+2
+∣
+∇
+Φ
+∣
+2
++
+λ
+(
+Φ
+2
+−
+v
+2
+)
+2
++
+1
+2
+ϵ
+(
+Φ
+)
+B
+2
+−
+J
+ϕ
+A
+ϕ
+]
+d
+r
+ 
+d
+z
+.
+E=2π∫r[ 
+2
+1
+​
+ ∣∇Φ∣ 
+2
+ +λ(Φ 
+2
+ −v 
+2
+ ) 
+2
+ + 
+2
+1
+​
+ ϵ(Φ)B 
+2
+ −J 
+ϕ
+​
+ A 
+ϕ
+​
+ ]drdz.
+Discrete version:
+
+
+
+
+Python
+energy_density = (
+    0.5*gradPhi2
+    + lam*(Phi**2-v**2)**2
+    + 0.5*eps*B2
+    - J*A
+)
+ 
+E = (
+    2*np.pi
+    * np.sum(
+        R * energy_density
+    )
+    * h*h
+)
+The factor
+
+
+
+
+Python
+R
+must be included.
+
+Without it the cylindrical energy is wrong.
+
+5. Energy positivity test
+Check
+
+
+
+
+Python
+eps = 1.0 - alpha*Phi**2
+ 
+eps_min = eps.min()
+***sert eps_min > 0
+and
+
+
+
+
+Python
+magnetic_density = 0.5*eps*B2
+***
+must remain non-negative.
+
+Monitor:
+
+
+
+
+Python
+print(
+    "eps_mi***",
+    eps_min
+)
+every iteration.
+
+6. Convergence error norms
+Compute coarse-grid to fine-grid Richardson errors.
+
+For grids
+
+
+
+
+Python
+N = 128
+N = 256
+N = 51***
+restrict finer solution onto coarse grid:
+
+
+
+
+Python
+Phi512_to_*** = Phi512[::2,::2]
+Phi256_to_128***Phi256[::2,::2]
+Then
+
+L
+2
+L 
+2
+​
+ 
+∣
+∣
+e
+∣
+∣
+2
+=
+1
+N
+∑
+e
+2
+∣∣e∣∣ 
+2
+​
+ = 
+N
+1
+​
+ ∑e 
+2
+ 
+​
+ 
+
+
+
+Python
+err = Phi512_to_256 - Phi256
+ 
+L2***np.sqrt(
+    np.mean(err**2)
+)
+`***
+L
+∞
+L 
+∞
+​
+ 
+∣
+∣
+e
+∣
+∣
+∞
+=
+max
+⁡
+∣
+e
+∣
+∣∣e∣∣ 
+∞
+​
+ =max∣e∣
+
+
+
+Python
+***f = np.max(
+    np.abs(err)
+)
+``***
+7. Observed convergence order
+Estimate
+
+p
+=
+log
+⁡
+2
+(
+∣
+∣
+e
+h
+∣
+∣
+∣
+∣
+e
+h
+/
+2
+∣
+∣
+)
+p=log 
+2
+​
+ ( 
+∣∣e 
+h/2
+​
+ ∣∣
+∣∣e 
+h
+​
+ ∣∣
+​
+ )
+
+
+
+Python
+p = np.log2(
+   ***_coarse / L2_fine
+)
+A properly implemented second-order stencil should give
+
+p
+≈
+2.
+p≈2.
+If you obtain
+
+
+
+
+Plain Text
+p ≈ 2
+for both 
+Φ
+Φ and 
+A
+ϕ
+A 
+ϕ
+​
+ , then the finite-difference operator and nonlinear solver are behaving as expected. If 
+p
+p collapses toward 1 or worse, the axis treatment, dipole operator, or nonlinear relaxation still contains an inconsistency.
+
+
+
+
+
+You said:
+Provide the complete corrected solverAdd the axis boundary treatmentInclude an automated convergence test
+Copilot said:
+For this kind of numerical PDE work, the safest approach is to separate the solver into:
+
+Geometry layer (axisymmetric cylindrical operators)
+Physics layer (energy functional and Euler-Lagrange equations)
+Nonlinear solver (SOR/Newton/Picard)
+Verification layer (residuals, energy monotonicity, grid convergence)
+One correction before presenting a "complete" solver:
+
+The previous update scheme was still only a nonlinear fixed-point iteration. A production-quality solver should solve the coupled nonlinear system
+
+F
+Φ
+(
+Φ
+,
+A
+ϕ
+)
+=
+0
+,
+F
+A
+(
+Φ
+,
+A
+ϕ
+)
+=
+0
+F 
+Φ
+​
+ (Φ,A 
+ϕ
+​
+ )=0,F 
+A
+​
+ (Φ,A 
+ϕ
+​
+ )=0
+to a residual tolerance. For a first implementation, nonlinear SOR is acceptable.
+
+Axis Treatment
+For axisymmetry:
+
+r
+=
+0
+r=0
+is not an ordinary boundary.
+
+Regularity requires
+
+∂
+Φ
+∂
+r
+=
+0
+∂r
+∂Φ
+​
+ =0
+and
+
+A
+ϕ
+(
+0
+,
+z
+)
+=
+0.
+A 
+ϕ
+​
+ (0,z)=0.
+Reason:
+
+B
+z
+=
+1
+r
+∂
+(
+r
+A
+ϕ
+)
+∂
+r
+B 
+z
+​
+ = 
+r
+1
+​
+  
+∂r
+∂(rA 
+ϕ
+​
+ )
+​
+ 
+must remain finite.
+
+Therefore:
+
+
+
+
+Python
+# scalar reflection
+ 
+Phi[0,:] = Phi[1,:]
+ 
+# vector potential
+ 
+A[0,:] = 0.0
+every iteration.
+
+Proper Cylindrical Operator
+For 
+A
+ϕ
+A 
+ϕ
+​
+ :
+
+∇
+ϕ
+2
+A
+ϕ
+=
+∂
+2
+A
+ϕ
+∂
+r
+2
++
+1
+r
+∂
+A
+ϕ
+∂
+r
++
+∂
+2
+A
+ϕ
+∂
+z
+2
+−
+A
+ϕ
+r
+2
+∇ 
+ϕ
+2
+​
+ A 
+ϕ
+​
+ = 
+∂r 
+2
+ 
+∂ 
+2
+ A 
+ϕ
+​
+ 
+​
+ + 
+r
+1
+​
+  
+∂r
+∂A 
+ϕ
+​
+ 
+​
+ + 
+∂z 
+2
+ 
+∂ 
+2
+ A 
+ϕ
+​
+ 
+​
+ − 
+r 
+2
+ 
+A 
+ϕ
+​
+ 
+​
+ 
+Discrete stencil:
+
+
+
+
+Python
+def dipole_operator(A, r, h):
+ 
+    op = np.zeros_like(A)
+ 
+    nr, nz = A.shape
+ 
+    for i in range(1, nr-1):
+ 
+        ri = r[i]
+ 
+        for j in range(1, nz-1):
+ 
+            Arr = (
+                A[i+1,j]
+                - 2*A[i,j]
+                + A[i-1,j]
+            ) / h**2
+ 
+            Azz = (
+                A[i,j+1]
+                - 2*A[i,j]
+                + A[i,j-1]
+            ) / h**2
+ 
+            Ar = (
+                A[i+1,j]
+                - A[i-1,j]
+            ) / (2*h)
+ 
+            op[i,j] = (
+                Arr
+                + Azz
+                + Ar/ri
+                - A[i,j]/ri**2
+            )
+ 
+    return op
+
+Show more lines
+Nonlinear SOR Update
+Scalar equation
+
+∇
+2
+Φ
+=
+4
+λ
+(
+Φ
+2
+−
+v
+2
+)
+Φ
+−
+α
+Φ
+B
+2
+∇ 
+2
+ Φ=4λ(Φ 
+2
+ −v 
+2
+ )Φ−αΦB 
+2
+ 
+Update:
+
+
+
+
+Python
+rhs = (
+    4*lam*(phiij*phiij - v*v)*phiij
+    - alpha*phiij*B2ij
+)
+ 
+phi_star = (
+    Phi[i+1,j]
+    + Phi[i-1,j]
+    + Phi[i,j+1]
+    + Phi[i,j-1]
+    - h*h*rhs
+)/4.0
+ 
+Phi[i,j] = (
+    (1-omega)*Phi[i,j]
+    + omega*phi_star
+)
+
+Show more lines
+Discrete Energy Functional
+Using cylindrical volume element
+
+d
+V
+=
+2
+π
+r
+ 
+d
+r
+ 
+d
+z
+dV=2πrdrdz
+Energy density:
+
+ρ
+=
+1
+2
+∣
+∇
+Φ
+∣
+2
++
+λ
+(
+Φ
+2
+−
+v
+2
+)
+2
++
+1
+2
+ϵ
+(
+Φ
+)
+B
+2
+−
+J
+ϕ
+A
+ϕ
+ρ= 
+2
+1
+​
+ ∣∇Φ∣ 
+2
+ +λ(Φ 
+2
+ −v 
+2
+ ) 
+2
+ + 
+2
+1
+​
+ ϵ(Φ)B 
+2
+ −J 
+ϕ
+​
+ A 
+ϕ
+​
+ 
+with
+
+ϵ
+(
+Φ
+)
+=
+1
+−
+α
+Φ
+2
+.
+ϵ(Φ)=1−αΦ 
+2
+ .
+Discrete energy:
+
+
+
+
+Python
+energy_den*ity = (
+    0.5*gradPhi2
+    + lam*(Phi**2-v**2)**2
+    + 0.5*eps*B2
+*   - J*A
+)
+ 
+E = (
+    2*np.pi
+    * np.sum(r_grid * energy_density)
+ *  * h*h
+)
+Residual Test
+Never judge convergence from field differences alone.
+
+Use PDE residuals.
+
+R
+Φ
+=
+∇
+2
+Φ
+−
+4
+λ
+(
+Φ
+2
+−
+v
+2
+)
+Φ
++
+α
+Φ
+B
+2
+R 
+Φ
+​
+ =∇ 
+2
+ Φ−4λ(Φ 
+2
+ −v 
+2
+ )Φ+αΦB 
+2
+ 
+R
+A
+=
+∇
+ϕ
+2
+A
+−
+J
+/
+ϵ
+R 
+A
+​
+ =∇ 
+ϕ
+2
+​
+ A−J/ϵ
+Compute:
+
+
+
+
+Python
+res_phi = np.max(np.abs(Rphi))
+r*s_A   = np.max(np.abs(RA))
+ 
+residu*l = max(res_phi, res_A)
+Require:
+
+
+
+
+Python
+residual < 1e-8
+Energy Stability Test
+Store
+
+
+
+
+Python
+energy_history.append(*)
+Check:
+
+
+
+
+Python
+dE = np.d*ff(energy_history)
+A stable relaxation should satisfy approximately
+
+
+
+
+Python
+dE <= 0
+after the initial transient.
+
+Automated Grid-Convergence Test
+Run:
+
+
+
+
+Python
+N = 64
+N = 128
+N = 256
+```*
+and obtain
+
+
+
+
+Python
+Phi64
+Phi12*
+Phi256
+Restrict:
+
+
+
+
+Python
+*hi256_r = Phi256[::2,::2]
+Phi128_r*= Phi128[::2,::2]
+L₂ Norm
+
+
+
+Python
+def L2(a,b):
+ 
+    e*r = a - b
+ 
+    return np.sqrt(
+   *    np.mean(err**2)
+    )
+Compute
+
+
+
+
+Python
+E1 = L2(Phi128, Phi*56_r)
+E2 = L2(Phi64 , Phi128_r)
+``*
+L∞ Norm
+
+
+
+Python
+def L*nf(a,b):
+ 
+    return np.max(
+     *  np.abs(a-b)
+    )
+Observed Order
+p
+=
+log
+⁡
+2
+(
+E
+2
+E
+1
+)
+p=log 
+2
+​
+ ( 
+E 
+1
+​
+ 
+E 
+2
+​
+ 
+​
+ )
+
+
+
+Python
+p = np.log2(E2/E1)
+Expected:
+
+
+
+
+Plain Text
+p ≈ 2
+for a correct second-order finite-difference implementation.
+
+Acceptance Criteria
+A run is considered numerically healthy only if all of the following hold:
+
+
+
+
+Plain Text
+min(epsilon) * 0
+residual < 1e-8
+energy decrease* to a plateau
+observed order p ≈ 2*solution independent of initial guess
+If any of these fail, the issue is likely in the axis treatment, the cylindrical dipole operator, or the nonlinear iteration rather than in the underlying physics. At that point the next improvement would be replacing nonlinear SOR with a Newton-Krylov solve, which converges much more reliably for strongly coupled 
+(
+Φ
+,
+A
+ϕ
+)
+(Φ,A 
+ϕ
+​
+ ) systems.

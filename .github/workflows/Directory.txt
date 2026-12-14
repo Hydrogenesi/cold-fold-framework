@@ -1,0 +1,43 @@
+ Directory: C:\Users\Infin\OneDrive\Einstein_Engine_Engine\cold-fold-framewor
+ 
+ Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+lar--           9/19/2026  9:44 AM                __pycache__
+lar--           9/21/2026  6:31 PM                .github
+lar--           9/22/2026  7:26 PM                ⭐ 1. Einstein Engine Dockerfile (Python 3.14‑slim)
+la---           9/21/2026  6:26 PM            165 .dockerignore
+la---           9/21/2026  5:37 PM           1732 # Rename downloaded files to proper exte.ps1
+la---           9/21/2026  5:32 PM            748 # Setup Cold Fold Framework.txt
+la---           9/15/2026  3:09 AM           3857 🜇 1. Custom VS Code Icon Pack for Your Engine.js
+la---           9/19/2026  8:18 AM            235 api.py
+la---           9/21/2026  9:47 PM           1420 Carolina‑Blue Coverage Plate for Verification (CB‑V01).txt
+la---           9/21/2026  4:55 PM          10065 Codex self test · PY.txt
+la---           9/21/2026  5:26 PM          10182 Codex self test sidestepinstructor · PY.py
+la---           9/21/2026  5:56 PM          10143 codex_self_test_sidestepinstructor.py
+la---           9/21/2026  6:09 PM           3722 Codex‑Aligned Verification Dossier.txt
+la---           9/16/2026  1:12 AM            360 coldfold.ps1.txt
+la---           9/21/2026  4:51 PM           9809 comprehensive_test_suite.py
+la---           9/21/2026  5:41 PM          11361 create_all_files.ps1
+la---           9/21/2026  6:26 PM            554 docker-compose.yml
+la---           9/21/2026  6:39 PM            707 Dockerfile
+la---           9/19/2026  7:59 AM            246 Dockerfile.txt
+la---           9/15/2026  3:11 AM         358175 dongli.python-preview-0.0.4.vsix
+la---           9/21/2026  6:58 PM          23221 dragon_benchmark_results.json
+la---           9/19/2026  8:05 AM            396 Einstein.py
+la---           9/21/2026  1:45 AM           1320 fix_index_links_v2.ps1
+la---           9/19/2026  7:43 AM            195 Framework.py
+la---           9/21/2026  6:32 PM           2301 GITHUB_ACTIONS.md
+la---           9/19/2026  4:00 PM           1084 Infin@Einstein MINGW64 ~projectshyd.txt
+la---           9/21/2026  4:43 PM           9620 integrated_pipeline.py
+la---           9/21/2026  4:46 PM          10656 origin_math_verification.py
+la---           9/21/2026  4:37 AM            998 phoenix-stack.yml
+la---           9/21/2026  6:09 PM            865 PRP‑01 — Peer Review Packet (Executive E.txt
+la---           9/21/2026  4:58 PM           6468 README.md
+la---           9/19/2026  8:11 AM             70 requirements.txt
+la---           9/21/2026  4:53 PM           8980 runner_with_benchmarks.py
+la---           9/21/2026  6:39 PM            385 server.py
+la---           9/19/2026  9:08 AM            269 server.py.txt
+la---           9/21/2026  6:32 PM            843 test_server.py
+la---           9/21/2026  4:19 PM            480 test_verification_suite.py
+
+PS C:\Users\Infin\OneDrive\Einstein_Engine_Engine\cold-fold-framework>

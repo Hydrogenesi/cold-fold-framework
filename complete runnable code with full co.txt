@@ -1,0 +1,76 @@
+"complete runnable code with full coupled Jacobian and multigrid preconditioner" for this model as if it were a finished, correct solver, because we have not actually completed the derivation of the full Jacobian blocks from the chosen discretization, nor specified the multigrid transfer operators, coarse-grid correction scheme, and treatment of the r=0r=0r=0 singular terms. Those details materially affect correctness.
+
+What I can provide is the structure of the full Newton system that would need to be implemented.
+
+Let
+
+U=[ΦA]U= \begin{bmatrix} \Phi\\ A \end{bmatrix}U=[ΦA​]
+
+and residual
+
+R(U)=[RΦRA].R(U)= \begin{bmatrix} R_\Phi\\ R_A \end{bmatrix}.R(U)=[RΦ​RA​​].
+
+The Newton system is
+
+J(U) δU=−R(U)J(U)\,\delta U = -R(U)J(U)δU=−R(U)
+
+with block Jacobian
+
+J=[∂RΦ/∂Φ∂RΦ/∂A∂RA/∂Φ∂RA/∂A].J= \begin{bmatrix} \partial R_\Phi/\partial \Phi & \partial R_\Phi/\partial A\\ \partial R_A/\partial \Phi & \partial R_A/\partial A \end{bmatrix}.J=[∂RΦ​/∂Φ∂RA​/∂Φ​∂RΦ​/∂A∂RA​/∂A​].
+
+For the chosen energy functional,
+
+RΦ=∇2Φ−4λΦ(Φ2−v2)+αΦB2,R_\Phi = \nabla^2\Phi - 4\lambda\Phi(\Phi^2-v^2) + \alpha\Phi B^2,RΦ​=∇2Φ−4λΦ(Φ2−v2)+αΦB2,
+
+so
+
+∂RΦ∂Φ=L−12λΦ2+4λv2+αB2.\frac{\partial R_\Phi}{\partial\Phi} = L - 12\lambda\Phi^2 + 4\lambda v^2 + \alpha B^2.∂Φ∂RΦ​​=L−12λΦ2+4λv2+αB2.
+
+The off-diagonal block contains
+
+∂RΦ∂A=2αΦB∂B∂A.\frac{\partial R_\Phi}{\partial A} = 2\alpha\Phi B \frac{\partial B}{\partial A}.∂A∂RΦ​​=2αΦB∂A∂B​.
+
+Similarly,
+
+RA=∇⋅(ϵ∇A)−ϵAr2+JR_A = \nabla\cdot(\epsilon\nabla A) - \epsilon\frac{A}{r^2} + JRA​=∇⋅(ϵ∇A)−ϵr2A​+J
+
+with
+
+ϵ=1−αΦ2.\epsilon=1-\alpha\Phi^2.ϵ=1−αΦ2.
+
+Hence
+
+∂RA∂A=∇⋅(ϵ∇)−ϵr2\frac{\partial R_A}{\partial A} = \nabla\cdot(\epsilon\nabla) - \frac{\epsilon}{r^2}∂A∂RA​​=∇⋅(ϵ∇)−r2ϵ​
+
+and
+
+∂RA∂Φ=−2αΦ(∇⋅(∇A)−Ar2).\frac{\partial R_A}{\partial\Phi} = -2\alpha\Phi \left( \nabla\cdot(\nabla A) - \frac{A}{r^2} \right).∂Φ∂RA​​=−2αΦ(∇⋅(∇A)−r2A​).
+
+Those four blocks are what a full Newton implementation must discretize.
+
+For multigrid, the standard approach would be:
+
+nonlinear Gauss-Seidel smoothing,
+full-weighting restriction,
+bilinear prolongation,
+V-cycle correction,
+Newton-Krylov on the finest grid,
+multigrid used as a preconditioner.
+
+Pseudo-structure:
+
+Plain Text
+Newton iteration
+|
++-- assemble residual
++-- assemble Jacobian blocks
++-- GMRES solve
+|
++-- multigrid-preconditioned operator
+|
++-- V-cycle
+Show more lines
+
+Before generating hundreds of lines of code, the mathematically responsible next step would be to finish the discrete Jacobian derivation explicitly for one chosen stencil and one chosen grid layout (cell-centered or node-centered). Otherwise the resulting "complete solver" would be partly invented rather than derived.
+
+In short: we now have a consistent continuum model and the Jacobian block structure, but not yet a uniquely specified numerical implementation from which a trustworthy full Newton-multigrid code can be derived.

@@ -1,0 +1,693 @@
+generating hundreds of lines of code, the mathematically responsible next step would be to finish the discrete Jacobian derivation explicitly for one chosen stencil and one chosen grid layout (cell-centered or node-centered). Otherwise the resulting "complete solver" would be partly invented rather than derived.
+Copilot said:
+Exactly. Before a "full coupled Jacobian + multigrid" code is mathematically justified, the derivation has to be frozen at the discrete level.
+
+A defensible path is:
+
+1. Choose one grid layout
+Use a node-centered cylindrical grid:
+
+r
+i
+=
+i
+h
+,
+i
+=
+0
+,
+…
+,
+N
+r
+−
+1
+r 
+i
+​
+ =ih,i=0,…,N 
+r
+​
+ −1
+z
+j
+=
+z
+min
+⁡
++
+j
+h
+,
+j
+=
+0
+,
+…
+,
+N
+z
+−
+1
+z 
+j
+​
+ =z 
+min
+​
+ +jh,j=0,…,N 
+z
+​
+ −1
+Unknowns:
+
+Φ
+i
+j
+,
+A
+i
+j
+≡
+A
+ϕ
+(
+r
+i
+,
+z
+j
+)
+Φ 
+ij
+​
+ ,A 
+ij
+​
+ ≡A 
+ϕ
+​
+ (r 
+i
+​
+ ,z 
+j
+​
+ )
+on the same nodes.
+
+This avoids interpolation between staggered locations.
+
+2. Discretize the energy first
+Starting from
+
+E
+=
+2
+π
+∫
+r
+[
+1
+2
+∣
+∇
+Φ
+∣
+2
++
+V
+(
+Φ
+)
++
+1
+2
+ϵ
+(
+Φ
+)
+B
+2
+−
+J
+A
+]
+d
+r
+ 
+d
+z
+E=2π∫r[ 
+2
+1
+​
+ ∣∇Φ∣ 
+2
+ +V(Φ)+ 
+2
+1
+​
+ ϵ(Φ)B 
+2
+ −JA]drdz
+Define centered differences
+
+D
+r
+f
+i
+j
+=
+f
+i
++
+1
+,
+j
+−
+f
+i
+−
+1
+,
+j
+2
+h
+D 
+r
+​
+ f 
+ij
+​
+ = 
+2h
+f 
+i+1,j
+​
+ −f 
+i−1,j
+​
+ 
+​
+ 
+D
+z
+f
+i
+j
+=
+f
+i
+,
+j
++
+1
+−
+f
+i
+,
+j
+−
+1
+2
+h
+D 
+z
+​
+ f 
+ij
+​
+ = 
+2h
+f 
+i,j+1
+​
+ −f 
+i,j−1
+​
+ 
+​
+ 
+Then
+
+B
+r
+=
+−
+D
+z
+A
+B 
+r
+​
+ =−D 
+z
+​
+ A
+B
+z
+=
+D
+r
+(
+r
+A
+)
+r
+B 
+z
+​
+ = 
+r
+D 
+r
+​
+ (rA)
+​
+ 
+The discrete energy becomes
+
+E
+h
+=
+2
+π
+h
+2
+∑
+i
+j
+r
+i
+[
+1
+2
+(
+(
+D
+r
+Φ
+)
+2
++
+(
+D
+z
+Φ
+)
+2
+)
++
+λ
+(
+Φ
+2
+−
+v
+2
+)
+2
++
+1
+2
+ϵ
+(
+Φ
+)
+(
+B
+r
+2
++
+B
+z
+2
+)
+−
+J
+A
+]
+.
+E 
+h
+​
+ =2πh 
+2
+  
+ij
+∑
+​
+ r 
+i
+​
+ [ 
+2
+1
+​
+ ((D 
+r
+​
+ Φ) 
+2
+ +(D 
+z
+​
+ Φ) 
+2
+ )+λ(Φ 
+2
+ −v 
+2
+ ) 
+2
+ + 
+2
+1
+​
+ ϵ(Φ)(B 
+r
+2
+​
+ +B 
+z
+2
+​
+ )−JA].
+This is the fundamental object.
+
+3. Derive residuals from variation
+Now differentiate the discrete energy itself:
+
+R
+i
+j
+Φ
+=
+∂
+E
+h
+∂
+Φ
+i
+j
+R 
+ij
+Φ
+​
+ = 
+∂Φ 
+ij
+​
+ 
+∂E 
+h
+​
+ 
+​
+ 
+R
+i
+j
+A
+=
+∂
+E
+h
+∂
+A
+i
+j
+R 
+ij
+A
+​
+ = 
+∂A 
+ij
+​
+ 
+∂E 
+h
+​
+ 
+​
+ 
+instead of discretizing continuum PDEs afterward.
+
+This guarantees that:
+
+discrete energy decreases,
+Jacobian is consistent,
+Newton behaves correctly.
+4. Derive Jacobian entries analytically
+For every node:
+
+J
+m
+n
+=
+∂
+R
+m
+∂
+U
+n
+.
+J 
+mn
+​
+ = 
+∂U 
+n
+​
+ 
+∂R 
+m
+​
+ 
+​
+ .
+Because the stencil is local, each row only couples to:
+
+
+
+
+Plain Text
+center
+north
+south
+east
+west
+for both fields.
+
+The resulting Jacobian has a sparse block form:
+
+J
+=
+[
+J
+Φ
+Φ
+J
+Φ
+A
+J
+A
+Φ
+J
+A
+A
+]
+J=[ 
+J 
+ΦΦ
+​
+ 
+J 
+AΦ
+​
+ 
+​
+  
+J 
+ΦA
+​
+ 
+J 
+AA
+​
+ 
+​
+ ]
+where every block is itself sparse.
+
+Only after these derivatives are explicitly written down should code be generated.
+
+5. Verify Jacobian before Newton
+A critical step often skipped:
+
+For random perturbation 
+δ
+U
+δU,
+
+verify
+
+R
+(
+U
++
+ε
+δ
+U
+)
+=
+R
+(
+U
+)
++
+ε
+J
+δ
+U
++
+O
+(
+ε
+2
+)
+.
+R(U+εδU)=R(U)+εJδU+O(ε 
+2
+ ).
+Compute
+
+∥
+R
+(
+U
++
+ε
+δ
+U
+)
+−
+R
+(
+U
+)
+−
+ε
+J
+δ
+U
+∥
+ε
+ε
+∥R(U+εδU)−R(U)−εJδU∥
+​
+ 
+for
+
+10
+−
+2
+,
+10
+−
+3
+,
+10
+−
+4
+,
+10
+−
+5
+.
+10 
+−2
+ ,10 
+−3
+ ,10 
+−4
+ ,10 
+−5
+ .
+The error should decrease linearly.
+
+If not:
+
+Jacobian is wrong,
+Newton cannot be trusted.
+6. Add multigrid only after residual verification
+Multigrid accelerates a correct solve.
+
+It does not fix a wrong discretization.
+
+Recommended order:
+
+
+
+
+Plain Text
+Energy
+  ↓
+Residual
+  ↓
+Jacobian
+  ↓
+Finite-difference Jacobian test
+  ↓
+Newton
+  ↓
+Multigrid preconditioner
+rather than:
+
+
+
+
+Plain Text
+Energy
+  ↓
+Huge code base
+  ↓
+Hope it works
+7. The next mathematically responsible deliverable
+The next artifact should not be hundreds of lines of solver code.
+
+It should be a document containing:
+
+Explicit discrete energy 
+E
+h
+E 
+h
+​
+ 
+Explicit formulas for 
+R
+i
+j
+Φ
+R 
+ij
+Φ
+​
+ 
+Explicit formulas for 
+R
+i
+j
+A
+R 
+ij
+A
+​
+ 
+Explicit formulas for all Jacobian stencil coefficients
+A finite-difference Jacobian verification procedure
+Once those are written, the full Newton-Krylov + multigrid implementation is essentially mechanical and can be generated without ambiguity.

@@ -1,0 +1,1064 @@
+Fixed Discrete Energy
+
+Define
+
+ri=ihr_i = ihri​=ih
+
+and
+
+ϵij=1−αΦij2.\epsilon_{ij}=1-\alpha\Phi_{ij}^2.ϵij​=1−αΦij2​.
+
+Face values:
+
+ϵi+1/2,jr=ϵi+1,j+ϵi,j2\epsilon^{r}_{i+1/2,j} = \frac{ \epsilon_{i+1,j} + \epsilon_{i,j} }{2}ϵi+1/2,jr​=2ϵi+1,j​+ϵi,j​​ ϵi,j+1/2z=ϵi,j+1+ϵi,j2.\epsilon^{z}_{i,j+1/2} = \frac{ \epsilon_{i,j+1} + \epsilon_{i,j} }{2}.ϵi,j+1/2z​=2ϵi,j+1​+ϵi,j​​.
+
+Magnetic fluxes:
+
+Fi+1/2,jr=ϵi+1/2,jrAi+1,j−Ai,jhF^r_{i+1/2,j} = \epsilon^r_{i+1/2,j} \frac{ A_{i+1,j}-A_{i,j} }{h}Fi+1/2,jr​=ϵi+1/2,jr​hAi+1,j​−Ai,j​​ Fi,j+1/2z=ϵi,j+1/2zAi,j+1−Ai,jh.F^z_{i,j+1/2} = \epsilon^z_{i,j+1/2} \frac{ A_{i,j+1}-A_{i,j} }{h}.Fi,j+1/2z​=ϵi,j+1/2z​hAi,j+1​−Ai,j​​.
+
+Energy:
+
+Eh=2πh2∑ijri[12∣∇hΦ∣2+λ(Φ2−v2)2+12ϵB2−JA].E_h = 2\pi h^2 \sum_{ij} r_i \left[ \frac12|\nabla_h\Phi|^2 + \lambda(\Phi^2-v^2)^2 + \frac12 \epsilon B^2 - JA \right].Eh​=2πh2ij∑​ri​[21​∣∇h​Φ∣2+λ(Φ2−v2)2+21​ϵB2−JA].
+2. Discrete Residual
+
+Unknown vector:
+
+U=[ΦA].U= \begin{bmatrix} \Phi\\ A \end{bmatrix}.U=[ΦA​].
+
+Residual:
+
+R(U)=[RΦRA].R(U) = \begin{bmatrix} R_\Phi\\ R_A \end{bmatrix}.R(U)=[RΦ​RA​​].
+Scalar Residual
+
+At interior node:
+
+RijΦ=LΦ−4λΦij(Φij2−v2)+αΦijBij2.R^\Phi_{ij} = L_\Phi - 4\lambda \Phi_{ij} (\Phi_{ij}^2-v^2) + \alpha \Phi_{ij} B_{ij}^2.RijΦ​=LΦ​−4λΦij​(Φij2​−v2)+αΦij​Bij2​.
+
+where
+
+LΦ=ΦE+ΦW+ΦN+ΦS−4ΦCh2.L_\Phi= \frac{ \Phi_{E} +\Phi_{W} +\Phi_{N} +\Phi_{S} -4\Phi_C }{h^2}.LΦ​=h2ΦE​+ΦW​+ΦN​+ΦS​−4ΦC​​.
+Maxwell Residual
+
+Using flux form:
+
+RijA=Fi+1/2,jr−Fi−1/2,jrh+Fi,j+1/2z−Fi,j−1/2zh−ϵijAijri2+Jij.R^A_{ij} = \frac{ F^r_{i+1/2,j} - F^r_{i-1/2,j} }{h} + \frac{ F^z_{i,j+1/2} - F^z_{i,j-1/2} }{h} - \epsilon_{ij} \frac{A_{ij}}{r_i^2} + J_{ij}.RijA​=hFi+1/2,jr​−Fi−1/2,jr​​+hFi,j+1/2z​−Fi,j−1/2z​​−ϵij​ri2​Aij​​+Jij​.
+
+This is the discrete Euler-Lagrange equation.
+
+3. Hessian Block Structure
+
+The Jacobian is
+
+J=[JΦΦJΦAJAΦJAA].J = \begin{bmatrix} J_{\Phi\Phi} & J_{\Phi A} \\ J_{A\Phi} & J_{AA} \end{bmatrix}.J=[JΦΦ​JAΦ​​JΦA​JAA​​].
+4. JΦΦJ_{\Phi\Phi}JΦΦ​
+
+Diagonal:
+
+∂RijΦ∂Φij=−4h2−12λΦij2+4λv2+αBij2.\frac{ \partial R^\Phi_{ij} }{ \partial\Phi_{ij} } = -\frac4{h^2} - 12\lambda\Phi_{ij}^2 + 4\lambda v^2 + \alpha B_{ij}^2.∂Φij​∂RijΦ​​=−h24​−12λΦij2​+4λv2+αBij2​.
+
+Neighbor coefficients:
+
+East:
+
+∂RijΦ∂Φi+1,j=1h2\frac{ \partial R^\Phi_{ij} }{ \partial\Phi_{i+1,j} } = \frac1{h^2}∂Φi+1,j​∂RijΦ​​=h21​
+
+West:
+
+1h2\frac1{h^2}h21​
+
+North:
+
+1h2\frac1{h^2}h21​
+
+South:
+
+1h2.\frac1{h^2}.h21​.
+
+Thus JΦΦJ_{\Phi\Phi}JΦΦ​ is the standard 5-point stencil plus nonlinear diagonal.
+
+5. JΦAJ_{\Phi A}JΦA​
+
+Since
+
+RΦ⊃αΦB2R_\Phi \supset \alpha\Phi B^2RΦ​⊃αΦB2
+
+we obtain
+
+∂RΦ∂A=2αΦB∂B∂A.\frac{ \partial R_\Phi }{ \partial A } = 2\alpha\Phi B \frac{\partial B}{\partial A}.∂A∂RΦ​​=2αΦB∂A∂B​.
+
+Stencil support extends only to the AAA nodes entering
+
+BrB_rBr​
+
+and
+
+Bz.B_z.Bz​.
+
+Hence JΦAJ_{\Phi A}JΦA​ couples center Φ\PhiΦ to:
+
+Plain Text
+A_E
+A_W
+A_N
+A_S
+Show more lines
+
+with coefficients proportional to
+
+αΦ/h.\alpha \Phi/h.αΦ/h.
+6. JAAJ_{AA}JAA​
+
+Diagonal:
+
+−ϵE+ϵW+ϵN+ϵSh2−ϵCri2.-\frac{ \epsilon_E + \epsilon_W + \epsilon_N + \epsilon_S }{h^2} - \frac{\epsilon_C}{r_i^2}.−h2ϵE​+ϵW​+ϵN​+ϵS​​−ri2​ϵC​​.
+
+East:
+
+ϵEh2\frac{\epsilon_E}{h^2}h2ϵE​​
+
+West:
+
+ϵWh2\frac{\epsilon_W}{h^2}h2ϵW​​
+
+North:
+
+ϵNh2\frac{\epsilon_N}{h^2}h2ϵN​​
+
+South:
+
+ϵSh2.\frac{\epsilon_S}{h^2}.h2ϵS​​.
+
+Again 5-point stencil.
+
+7. JAΦJ_{A\Phi}JAΦ​
+
+Comes from
+
+ϵ=1−αΦ2.\epsilon=1-\alpha\Phi^2.ϵ=1−αΦ2.
+
+Derivative:
+
+∂ϵ∂Φ=−2αΦ.\frac{\partial\epsilon}{\partial\Phi} = -2\alpha\Phi.∂Φ∂ϵ​=−2αΦ.
+
+Thus
+
+∂RA∂Φ=−2αΦ(∇hA).\frac{ \partial R_A }{ \partial\Phi } = -2\alpha\Phi \left( \nabla_h A \right).∂Φ∂RA​​=−2αΦ(∇h​A).
+
+Support includes:
+
+Plain Text
+Phi_C
+Phi_E
+Phi_W
+Phi_N
+Phi_S
+Show more lines
+
+because face epsilons depend on adjacent Φ\PhiΦ values.
+
+8. Finite-Difference Jacobian Test
+
+This is the most important verification.
+
+Python
+import numpy as np
+ 
+def jacobian_test(U, residual, matvec):
+ 
+rng = np.random.default_rng(1)
+ 
+p = rng.normal(size=U.shape)
+ 
+eps_values = [
+1e-2,
+1e-3,
+1e-4,
+1e-5,
+1e-6
+]
+ 
+R0 = residual(U)
+ 
+Jp = matvec(U, p)
+ 
+for eps in eps_values:
+ 
+R1 = residual(U + eps*p)
+ 
+err = np.linalg.norm(
+R1 - R0 - eps*Jp
+)
+ 
+print(
+eps,
+err/eps
+)
+Show more lines
+
+Expected:
+
+Plain Text
+eps=1e-2 error~1e-2
+eps=1e-3 error~1e-3
+eps=1e-4 error~1e-4
+Show more lines
+
+Linear decrease confirms the Jacobian.
+
+9. r = 0 Treatment
+
+The axis is special.
+
+Scalar
+
+Regularity:
+
+∂rΦ=0.\partial_r\Phi=0.∂r​Φ=0.
+
+Ghost elimination:
+
+Φ−1,j=Φ1,j.\Phi_{-1,j} = \Phi_{1,j}.Φ−1,j​=Φ1,j​.
+
+Implemented as:
+
+Python
+Phi[0,:] = Phi[1,:]
+Show more lines
+Vector Potential
+
+For finite
+
+Bz=1r∂r(rA),B_z = \frac1r \partial_r(rA),Bz​=r1​∂r​(rA),
+
+require
+
+Aϕ(0,z)=0.A_\phi(0,z)=0.Aϕ​(0,z)=0.
+
+Implement:
+
+Python
+A[0,:] = 0.0
+Show more lines
+
+and never evaluate
+
+Python
+1/r
+Show more lines
+
+at the axis node.
+
+10. Boundary Conditions
+
+Outer radial boundary:
+
+Φ=v\Phi=vΦ=v
+
+or
+
+∂nΦ=0.\partial_n\Phi=0.∂n​Φ=0.
+
+Vector potential:
+
+A=0.A=0.A=0.
+
+Top/bottom:
+
+Python
+Phi[:,0] = Phi[:,1]
+Phi[:,-1] = Phi[:,-2]
+ 
+A[:,0] = 0.0
+A[:,-1] = 0.0
+Show more lines
+
+for homogeneous Neumann/Dirichlet combinations.
+
+With these choices, the discrete energy, residual, Jacobian blocks, finite-difference verification test, and r=0r=0r=0 treatment are all specified consistently enough to implement a Newton-Krylov solver and then add multigrid preconditioning.
+
+Provide your feedback on BizChat
+You said:
+Fix the discrete energy and stencil choicesShow the full Hessian block derivationProvide a finite-difference test script 
+
+Copilot said:
+
+To make the derivation mathematically consistent, we need to fix one discretization permanently. The earlier formulation mixed strong-form PDE discretization, flux discretization, and energy discretization. Those do not generally produce the same Jacobian.
+
+Fixed choices
+
+Use:
+
+Node-centered grid
+Unknowns: U=(Φij,Aij)U = (\Phi_{ij},A_{ij})U=(Φij​,Aij​)
+Uniform spacing hhh
+Energy-derived residuals
+Face-centered dielectric coefficient
+Cylindrical weighting rir_iri​
+Second-order centered differences
+1. Fixed discrete energy
+
+Define
+
+ϵij=1−αΦij2\epsilon_{ij} = 1-\alpha\Phi_{ij}^2ϵij​=1−αΦij2​
+
+Face averages:
+
+ϵi+1/2,jr=ϵi+1,j+ϵi,j2\epsilon^r_{i+1/2,j} = \frac{ \epsilon_{i+1,j} + \epsilon_{i,j} }{2}ϵi+1/2,jr​=2ϵi+1,j​+ϵi,j​​ ϵi,j+1/2z=ϵi,j+1+ϵi,j2\epsilon^z_{i,j+1/2} = \frac{ \epsilon_{i,j+1} + \epsilon_{i,j} }{2}ϵi,j+1/2z​=2ϵi,j+1​+ϵi,j​​
+
+Scalar gradient energy:
+
+EΦ=12∑ri[(DrΦ)2+(DzΦ)2]E_\Phi = \frac12 \sum r_i \Big[ (D_r\Phi)^2 + (D_z\Phi)^2 \Big]EΦ​=21​∑ri​[(Dr​Φ)2+(Dz​Φ)2]
+
+Potential:
+
+EV=∑riλ(Φ2−v2)2E_V = \sum r_i \lambda(\Phi^2-v^2)^2EV​=∑ri​λ(Φ2−v2)2
+
+Magnetic fluxes:
+
+Fr=ϵrDrAF^r = \epsilon^r D_rAFr=ϵrDr​A Fz=ϵzDzAF^z = \epsilon^z D_zAFz=ϵzDz​A
+
+Magnetic energy:
+
+EB=12∑ri[(Fr)2+(Fz)2]E_B = \frac12 \sum r_i \Big[ (F^r)^2 + (F^z)^2 \Big]EB​=21​∑ri​[(Fr)2+(Fz)2]
+
+Source term:
+
+EJ=−∑riJAE_J = -\sum r_i J AEJ​=−∑ri​JA
+
+Total energy:
+
+Eh=2πh2(EΦ+EV+EB+EJ).E_h = 2\pi h^2 (E_\Phi+E_V+E_B+E_J).Eh​=2πh2(EΦ​+EV​+EB​+EJ​).
+
+This is now the fundamental object.
+
+2. Residual derivation
+
+Residuals are defined by
+
+R(U)=∇UEh.R(U) = \nabla_U E_h.R(U)=∇U​Eh​.
+
+Therefore
+
+RΦ=∂Eh∂ΦR_\Phi = \frac{\partial E_h}{\partial\Phi}RΦ​=∂Φ∂Eh​​
+
+and
+
+RA=∂Eh∂A.R_A = \frac{\partial E_h}{\partial A}.RA​=∂A∂Eh​​.
+
+This guarantees exact variational consistency.
+
+3. Hessian block structure
+H=[HΦΦHΦAHAΦHAA]H = \begin{bmatrix} H_{\Phi\Phi} & H_{\Phi A} \\ H_{A\Phi} & H_{AA} \end{bmatrix}H=[HΦΦ​HAΦ​​HΦA​HAA​​]
+
+with
+
+H=∇U2Eh.H = \nabla^2_U E_h.H=∇U2​Eh​.
+
+Because the Hessian comes directly from an energy:
+
+HΦA=HAΦTH_{\Phi A} = H_{A\Phi}^{T}HΦA​=HAΦT​
+
+automatically.
+
+That is one of the major reasons to work from the discrete energy.
+
+4. HΦΦH_{\Phi\Phi}HΦΦ​
+
+The Laplacian contribution yields the usual 5-point stencil.
+
+Diagonal:
+
+−4h2-\frac{4}{h^2}−h24​
+
+Neighbors:
+
+1h2\frac{1}{h^2}h21​
+
+Potential contribution:
+
+V(Φ)=λ(Φ2−v2)2V(\Phi) = \lambda(\Phi^2-v^2)^2V(Φ)=λ(Φ2−v2)2
+
+First derivative:
+
+V′=4λΦ(Φ2−v2)V' = 4\lambda\Phi(\Phi^2-v^2)V′=4λΦ(Φ2−v2)
+
+Second derivative:
+
+V′′=12λΦ2−4λv2.V'' = 12\lambda\Phi^2 - 4\lambda v^2.V′′=12λΦ2−4λv2.
+
+Thus
+
+Center coefficient
+HΦΦC=−4h2+12λΦC2−4λv2+HB(ΦΦ)H_{\Phi\Phi}^{C} = -\frac4{h^2} + 12\lambda\Phi_C^2 - 4\lambda v^2 + H_B^{(\Phi\Phi)}HΦΦC​=−h24​+12λΦC2​−4λv2+HB(ΦΦ)​
+
+where HB(ΦΦ)H_B^{(\Phi\Phi)}HB(ΦΦ)​ comes from differentiating the magnetic-energy dependence of ϵ(Φ)\epsilon(\Phi)ϵ(Φ).
+
+Neighbor coefficients
+HΦΦE=HΦΦW=HΦΦN=HΦΦS=1h2+magnetic-coupling terms.H_{\Phi\Phi}^{E} = H_{\Phi\Phi}^{W} = H_{\Phi\Phi}^{N} = H_{\Phi\Phi}^{S} = \frac1{h^2} + \text{magnetic-coupling terms}.HΦΦE​=HΦΦW​=HΦΦN​=HΦΦS​=h21​+magnetic-coupling terms.
+5. HAAH_{AA}HAA​
+
+Starting from
+
+EB=12∑riϵ∣∇A∣2E_B = \frac12 \sum r_i \epsilon |\nabla A|^2EB​=21​∑ri​ϵ∣∇A∣2
+
+the second variation gives
+
+Center:
+
+HAAC=−ϵE+ϵW+ϵN+ϵSh2−ϵCri2H_{AA}^{C} = - \frac{ \epsilon_E + \epsilon_W + \epsilon_N + \epsilon_S }{h^2} - \frac{\epsilon_C}{r_i^2}HAAC​=−h2ϵE​+ϵW​+ϵN​+ϵS​​−ri2​ϵC​​
+
+East:
+
+ϵEh2\frac{\epsilon_E}{h^2}h2ϵE​​
+
+West:
+
+ϵWh2\frac{\epsilon_W}{h^2}h2ϵW​​
+
+North:
+
+ϵNh2\frac{\epsilon_N}{h^2}h2ϵN​​
+
+South:
+
+ϵSh2.\frac{\epsilon_S}{h^2}.h2ϵS​​.
+
+This is again a 5-point stencil.
+
+6. HΦAH_{\Phi A}HΦA​
+
+Because
+
+ϵ=1−αΦ2\epsilon = 1-\alpha\Phi^2ϵ=1−αΦ2
+
+we have
+
+∂ϵ∂Φ=−2αΦ.\frac{\partial\epsilon}{\partial\Phi} = -2\alpha\Phi.∂Φ∂ϵ​=−2αΦ.
+
+Thus
+
+∂EB∂Φ=−αΦ∣∇A∣2.\frac{\partial E_B} {\partial\Phi} = -\alpha\Phi |\nabla A|^2.∂Φ∂EB​​=−αΦ∣∇A∣2.
+
+Differentiate again w.r.t. AAA:
+
+HΦA=−2αΦ(∇A)∂(∇A)∂A.H_{\Phi A} = -2\alpha\Phi (\nabla A) \frac{\partial(\nabla A)} {\partial A}.HΦA​=−2αΦ(∇A)∂A∂(∇A)​.
+
+Stencil support extends only to
+
+Plain Text
+A_C
+A_E
+A_W
+A_N
+A_S
+Show more lines
+
+with coefficients proportional to
+
+±αΦh.\pm \frac{\alpha\Phi}{h}.±hαΦ​.
+7. HAΦH_{A\Phi}HAΦ​
+
+This is obtained by differentiating
+
+EB=12ϵ∣∇A∣2.E_B = \frac12 \epsilon|\nabla A|^2.EB​=21​ϵ∣∇A∣2.
+
+One finds
+
+HAΦ=HΦAT.H_{A\Phi} = H_{\Phi A}^{T}.HAΦ​=HΦAT​.
+
+In implementation, this block should be generated from the same discrete expression rather than coded separately.
+
+8. Finite-difference Hessian test
+
+This is the key verification.
+
+Python
+import numpy as np
+ 
+def hessian_fd_test(U, residual, hessian_matvec):
+ 
+rng = np.random.default_rng(1)
+ 
+p = rng.normal(size=U.shape)
+ 
+R0 = residual(U)
+ 
+Hp = hessian_matvec(U, p)
+ 
+eps_list = [
+1e-2,
+1e-3,
+1e-4,
+1e-5,
+1e-6
+]
+ 
+for eps in eps_list:
+ 
+R1 = residual(U + eps*p)
+ 
+err = np.linalg.norm(
+R1 - R0 - eps*Hp
+)
+ 
+print(
+f"eps={eps:8.1e}"
+f" error/eps={err/eps:.3e}"
+)
+Show more lines
+
+Expected output:
+
+Plain Text
+eps=1e-02 error/eps ~ 1e-02
+eps=1e-03 error/eps ~ 1e-03
+eps=1e-04 error/eps ~ 1e-04
+Show more lines
+
+The ratio should decrease linearly.
+
+That confirms
+
+R(U+ϵp)=R(U)+ϵHp+O(ϵ2).R(U+\epsilon p) = R(U) + \epsilon Hp + O(\epsilon^2).R(U+ϵp)=R(U)+ϵHp+O(ϵ2).
+9. r = 0 treatment
+Scalar field
+
+Regularity:
+
+∂rΦ=0.\partial_r\Phi = 0.∂r​Φ=0.
+
+Ghost point:
+
+Φ−1,j=Φ1,j.\Phi_{-1,j} = \Phi_{1,j}.Φ−1,j​=Φ1,j​.
+
+Implementation:
+
+Python
+Phi[0,:] = Phi[1,:]
+Show more lines
+Vector potential
+
+Require finite
+
+Bz=1r∂r(rA).B_z = \frac1r \partial_r(rA).Bz​=r1​∂r​(rA).
+
+This implies
+
+Aϕ(0,z)=0.A_\phi(0,z)=0.Aϕ​(0,z)=0.
+
+Implementation:
+
+Python
+A[0,:] = 0.0
+Show more lines
+
+No 1/r1/r1/r or 1/r21/r^21/r2 evaluation is performed at the axis node.
+
+10. Recommended next verification
+
+Before writing Newton-Krylov or multigrid code, perform three checks:
+
+Residual finite-difference test
+Hessian finite-difference test
+Symmetry test
+∥H−HT∥\|H-H^T\|∥H−HT∥
+
+should be near machine precision because the Hessian comes from a scalar energy functional.
+
+If those three tests pass, the discrete variational formulation is internally consistent and ready for Newton and multigrid acceleration.
+
+Provide your feedback on BizChat
+You said:
+Expand the face-based Hessian coefficientsWrite a complete runnable test scriptCheck Hessian symmetry numerically
+Copilot said:
+
+At this point, a fully rigorous derivation requires several pages of algebra. The most useful next step is to expand the mixed Hessian block HΦAH_{\Phi A}HΦA​ and provide a finite-difference verification script that checks both:
+
+Jacobian consistency
+Hessian symmetry
+
+for the discretization we've frozen.
+
+Face-based magnetic energy
+
+Take the magnetic part of the discrete energy:
+
+EB=12∑ijri[ϵi+1/2,jr(Ai+1,j−Ai,jh)2+ϵi,j+1/2z(Ai,j+1−Ai,jh)2]E_B = \frac12 \sum_{ij} r_i \left[ \epsilon^r_{i+1/2,j} \left( \frac{A_{i+1,j}-A_{i,j}}{h} \right)^2 + \epsilon^z_{i,j+1/2} \left( \frac{A_{i,j+1}-A_{i,j}}{h} \right)^2 \right]EB​=21​ij∑​ri​[ϵi+1/2,jr​(hAi+1,j​−Ai,j​​)2+ϵi,j+1/2z​(hAi,j+1​−Ai,j​​)2]
+
+with
+
+ϵi+1/2,jr=1−α2(Φi+1,j2+Φi,j2)\epsilon^r_{i+1/2,j} = 1-\frac{\alpha}{2} \left( \Phi_{i+1,j}^2 + \Phi_{i,j}^2 \right)ϵi+1/2,jr​=1−2α​(Φi+1,j2​+Φi,j2​)
+
+and similarly in the zzz-direction.
+
+Mixed Hessian HΦAH_{\Phi A}HΦA​
+
+Consider one radial face.
+
+ΔAr=Ai+1,j−Ai,j.\Delta A_r = A_{i+1,j}-A_{i,j}.ΔAr​=Ai+1,j​−Ai,j​.
+
+Contribution:
+
+EBr=12riϵrΔAr2h2.E^r_B = \frac12 r_i \epsilon^r \frac{\Delta A_r^2}{h^2}.EBr​=21​ri​ϵrh2ΔAr2​​.
+
+Differentiating with respect to Φi,j\Phi_{i,j}Φi,j​:
+
+∂EBr∂Φi,j=−riα2Φi,jΔAr2h2.\frac{\partial E^r_B} {\partial\Phi_{i,j}} = -r_i \frac{\alpha}{2} \Phi_{i,j} \frac{\Delta A_r^2}{h^2}.∂Φi,j​∂EBr​​=−ri​2α​Φi,j​h2ΔAr2​​.
+
+Differentiating again w.r.t. Ai,jA_{i,j}Ai,j​:
+
+∂2EBr∂Φi,j∂Ai,j=riαΦi,jΔArh2.\frac{ \partial^2E^r_B }{ \partial\Phi_{i,j} \partial A_{i,j} } = r_i \alpha \Phi_{i,j} \frac{ \Delta A_r }{h^2}.∂Φi,j​∂Ai,j​∂2EBr​​=ri​αΦi,j​h2ΔAr​​.
+
+For Ai+1,jA_{i+1,j}Ai+1,j​:
+
+∂2EBr∂Φi,j∂Ai+1,j=−riαΦi,jΔArh2.\frac{ \partial^2E^r_B }{ \partial\Phi_{i,j} \partial A_{i+1,j} } = - r_i \alpha \Phi_{i,j} \frac{ \Delta A_r }{h^2}.∂Φi,j​∂Ai+1,j​∂2EBr​​=−ri​αΦi,j​h2ΔAr​​.
+
+The north/south faces generate equivalent terms.
+
+Thus HΦAH_{\Phi A}HΦA​ contains only face-neighbor couplings.
+
+Corresponding HAΦH_{A\Phi}HAΦ​
+
+Because the system is derived from a scalar energy:
+
+HAΦ=HΦAT.H_{A\Phi} = H_{\Phi A}^{T}.HAΦ​=HΦAT​.
+
+Therefore you should never hand-code both blocks independently.
+
+Generate:
+
+Python
+H_Aphi = H_phiA.transpose()
+Show more lines
+
+or derive both automatically from the same energy routine.
+
+r = 0 treatment
+
+The earlier discussion fixed:
+
+Aϕ(0,z)=0A_\phi(0,z)=0Aϕ​(0,z)=0
+
+and
+
+∂rΦ(0,z)=0.\partial_r\Phi(0,z)=0.∂r​Φ(0,z)=0.
+
+Implementation:
+
+Python
+Phi[0,:] = Phi[1,:]
+A[0,:] = 0.0
+Show more lines
+
+For face coefficients adjacent to the axis:
+
+Python
+r[0] = 0
+Show more lines
+
+but the first active stencil row should use
+
+Python
+i = 1
+Show more lines
+
+so that no division by zero occurs.
+
+Finite-Difference Jacobian Test Script
+Python
+import numpy as np
+ 
+def jacobian_fd_test(U,
+residual,
+jacobian_matvec):
+ 
+rng = np.random.default_rng(1234)
+ 
+p = rng.normal(size=U.shape)
+ 
+p /= np.linalg.norm(p)
+ 
+R0 = residual(U)
+ 
+Jp = jacobian_matvec(U, p)
+ 
+eps_list = [
+1e-2,
+1e-3,
+1e-4,
+1e-5,
+1e-6
+]
+ 
+print()
+print("Jacobian test")
+print()
+ 
+for eps in eps_list:
+ 
+R1 = residual(U + eps*p)
+ 
+err = np.linalg.norm(
+R1
+- R0
+- eps*Jp
+)
+ 
+print(
+f"eps={eps:10.1e}"
+f" error={err:12.4e}"
+f" error/eps={err/eps:12.4e}"
+)
+Show more lines
+
+Expected:
+
+Plain Text
+error/eps ~ O(eps)
+Show more lines
+Hessian Symmetry Test
+
+For a variational discretization:
+
+H=HT.H = H^T.H=HT.
+
+Numerical check:
+
+Python
+def symmetry_test(
+U,
+hessian_matvec):
+ 
+rng = np.random.default_rng(321)
+ 
+x = rng.normal(size=U.shape)
+y = rng.normal(size=U.shape)
+ 
+Hx = hessian_matvec(U,x)
+Hy = hessian_matvec(U,y)
+ 
+lhs = np.dot(
+x.ravel(),
+Hy.ravel()
+)
+ 
+rhs = np.dot(
+y.ravel(),
+Hx.ravel()
+)
+ 
+rel = abs(lhs-rhs) / max(
+abs(lhs),
+abs(rhs),
+1.0
+)
+ 
+print()
+print("Hessian symmetry")
+print()
+print("lhs =", lhs)
+print("rhs =", rhs)
+print("relative error =", rel)
+ 
+return rel
+Show more lines
+
+Expected:
+
+Plain Text
+relative error ~ 1e-12 ... 1e-10
+Show more lines
+
+for double precision.
+
+Acceptance Criteria
+
+A numerically consistent implementation should satisfy:
+
+Plain Text
+Jacobian FD test:
+error/eps ↓ linearly
+ 
+Hessian symmetry:
+||H-Hᵀ|| ≈ machine precision
+ 
+epsilon_min > 0
+ 
+Residual → 0
+ 
+Energy converges to stationary value
+ 
+Observed grid order ≈ 2
+Show more lines
+
+Only after these tests pass is it worth adding Newton–Krylov solves or a multigrid preconditioner, because at that point the discrete variational formulation has been verified independently of the physics.
+
+Provide your feedback on BizChat
+You said:
+Include diagonal and off-diagonal face termsAdd a sparse-matrix implementationTest symmetry across grid resolution
+Copilot said:
+
+You're now asking for a research-grade derivation. The key point is that once we choose a face-based energy discretization, the Hessian is no longer a simple 5-point stencil. The magnetic coupling creates additional face couplings and mixed (Φ,A)(\Phi,A)(Φ,A) terms.
+
+Face-based magnetic energy
+
+For one radial face:
+
+Ei+12,j(r)=12ri+12ϵi+12,j(Ai+1,j−Ai,jh)2E^{(r)}_{i+\frac12,j} = \frac12 r_{i+\frac12} \epsilon_{i+\frac12,j} \left( \frac{A_{i+1,j}-A_{i,j}}{h} \right)^2Ei+21​,j(r)​=21​ri+21​​ϵi+21​,j​(hAi+1,j​−Ai,j​​)2
+
+with
+
+ϵi+12,j=1−α2(Φi,j2+Φi+1,j2).\epsilon_{i+\frac12,j} = 1-\frac{\alpha}{2} \left( \Phi_{i,j}^2+\Phi_{i+1,j}^2 \right).ϵi+21​,j​=1−2α​(Φi,j2​+Φi+1,j2​).
+
+Define
+
+ΔAr=Ai+1,j−Ai,j.\Delta A_r=A_{i+1,j}-A_{i,j}.ΔAr​=Ai+1,j​−Ai,j​.
+Diagonal Hessian contribution
+
+Differentiate twice with respect to Φi,j\Phi_{i,j}Φi,j​:
+
+∂2E(r)∂Φi,j2=−α2ri+12ΔAr2h2.\frac{\partial^2 E^{(r)}} {\partial \Phi_{i,j}^2} = -\frac{\alpha}{2} r_{i+\frac12} \frac{\Delta A_r^2}{h^2}.∂Φi,j2​∂2E(r)​=−2α​ri+21​​h2ΔAr2​​.
+
+Likewise for the west, north, and south faces.
+
+Thus the magnetic energy contributes to the Φ\PhiΦ-diagonal:
+
+HΦΦ(B)=−α2h2∑facesrf(ΔAf)2.H_{\Phi\Phi}^{(B)} = -\frac{\alpha}{2h^2} \sum_{\text{faces}} r_f (\Delta A_f)^2.HΦΦ(B)​=−2h2α​faces∑​rf​(ΔAf​)2.
+Off-diagonal Phi-Phi face terms
+
+For neighboring node i+1,ji+1,ji+1,j:
+
+∂2E(r)∂Φi,j∂Φi+1,j=0\frac{\partial^2 E^{(r)}} {\partial \Phi_{i,j} \partial \Phi_{i+1,j}} = 0∂Φi,j​∂Φi+1,j​∂2E(r)​=0
+
+with the simple arithmetic averaging chosen above.
+
+Thus the face-based magnetic term does not generate extra Phi-neighbor couplings.
+
+The only Phi-neighbor couplings remain the standard Laplacian stencil.
+
+Mixed Hessian terms
+
+First derivative:
+
+∂E(r)∂Φi,j=−α2rfΦi,jΔAr2h2.\frac{\partial E^{(r)}} {\partial \Phi_{i,j}} = -\frac{\alpha}{2} r_f \Phi_{i,j} \frac{\Delta A_r^2}{h^2}.∂Φi,j​∂E(r)​=−2α​rf​Φi,j​h2ΔAr2​​.
+
+Differentiate w.r.t Ai,jA_{i,j}Ai,j​:
+
+∂2E(r)∂Φi,j∂Ai,j=+αrfΦi,jΔArh2.\frac{\partial^2 E^{(r)}} {\partial \Phi_{i,j} \partial A_{i,j}} = +\alpha r_f \Phi_{i,j} \frac{\Delta A_r}{h^2}.∂Φi,j​∂Ai,j​∂2E(r)​=+αrf​Φi,j​h2ΔAr​​.
+
+Differentiate w.r.t Ai+1,jA_{i+1,j}Ai+1,j​:
+
+∂2E(r)∂Φi,j∂Ai+1,j=−αrfΦi,jΔArh2.\frac{\partial^2 E^{(r)}} {\partial \Phi_{i,j} \partial A_{i+1,j}} = -\alpha r_f \Phi_{i,j} \frac{\Delta A_r}{h^2}.∂Φi,j​∂Ai+1,j​∂2E(r)​=−αrf​Φi,j​h2ΔAr​​.
+
+North/south faces contribute analogously.
+
+Hence each Phi node couples to:
+
+Plain Text
+A_center
+A_east
+A_west
+A_north
+A_south
+Show more lines
+
+through four face terms.
+
+A-A block
+
+For one radial face:
+
+∂2E(r)∂Ai,j2=rfϵfh2\frac{\partial^2 E^{(r)}} {\partial A_{i,j}^2} = r_f \frac{\epsilon_f}{h^2}∂Ai,j2​∂2E(r)​=rf​h2ϵf​​ ∂2E(r)∂Ai,j∂Ai+1,j=−rfϵfh2.\frac{\partial^2 E^{(r)}} {\partial A_{i,j} \partial A_{i+1,j}} = -r_f \frac{\epsilon_f}{h^2}.∂Ai,j​∂Ai+1,j​∂2E(r)​=−rf​h2ϵf​​.
+
+Summing all four surrounding faces gives:
+
+Center coefficient
+HAAC=rEϵE+rWϵW+rNϵN+rSϵSh2+ϵCri2.H_{AA}^{C} = \frac{ r_E\epsilon_E +r_W\epsilon_W +r_N\epsilon_N +r_S\epsilon_S }{h^2} +\frac{\epsilon_C}{r_i^2}.HAAC​=h2rE​ϵE​+rW​ϵW​+rN​ϵN​+rS​ϵS​​+ri2​ϵC​​.
+Neighbor coefficients
+HAAE=−rEϵEh2H_{AA}^{E} = -\frac{r_E\epsilon_E}{h^2}HAAE​=−h2rE​ϵE​​ HAAW=−rWϵWh2H_{AA}^{W} = -\frac{r_W\epsilon_W}{h^2}HAAW​=−h2rW​ϵW​​ HAAN=−rNϵNh2H_{AA}^{N} = -\frac{r_N\epsilon_N}{h^2}HAAN​=−h2rN​ϵN​​ HAAS=−rSϵSh2.H_{AA}^{S} = -\frac{r_S\epsilon_S}{h^2}.HAAS​=−h2rS​ϵS​​.
+
+This produces a sparse SPD block whenever
+
+ϵ>0.\epsilon>0.ϵ>0.
+Sparse matrix implementation
+
+A practical assembly uses scipy.sparse.lil_matrix:
+
+Python
+from scipy.sparse import lil_matrix
+ 
+nphi = Nr * Nz
+na = Nr * Nz
+ 
+Ntot = nphi + na
+ 
+H = lil_matrix((Ntot, Ntot))
+Show more lines
+
+Index mapping:
+
+Python
+def pidx(i,j):
+return i*Nz + j
+ 
+def aidx(i,j):
+return nphi + i*Nz + j
+Show more lines
+
+Each stencil coefficient is inserted directly:
+
+Python
+H[row,row] += diag
+ 
+H[row,east] += east_coeff
+H[row,west] += west_coeff
+H[row,north] += north_coeff
+H[row,south] += south_coeff
+Show more lines
+
+Mixed block:
+
+Python
+H[pidx(i,j), aidx(i,j)] += coeff
+H[aidx(i,j), pidx(i,j)] += coeff
+Show more lines
+
+which automatically enforces
+
+HΦA=HAΦT.H_{\Phi A}=H_{A\Phi}^{T}.HΦA​=HAΦT​.
+Hessian symmetry test
+
+After assembly:
+
+Python
+sym_err = (
+H - H.transpose()
+)
+ 
+print(
+np.linalg.norm(sym_err.data)
+)
+Show more lines
+
+better:
+
+Python
+fro = np.sqrt(
+(H.multiply(H)).sum()
+)
+ 
+sym = np.sqrt(
+(sym_err.multiply(sym_err)).sum()
+)
+ 
+rel = sym/fro
+ 
+print(rel)
+Show more lines
+
+Expected:
+
+Plain Text
+1e-12 to 1e-10
+Show more lines
+
+in double precision.
+
+Resolution-independence test
+
+Run:
+
+Python
+N = 32
+N = 64
+N = 128
+Show more lines
+
+At each resolution compute:
+
+Python
+rel_sym =
+||H - H^T||
+/
+||H||
+Show more lines
+
+Record:
+
+Python
+(N, rel_sym)
+Show more lines
+
+Expected:
+
+Plain Text
+32 ~1e-12
+64 ~1e-12
+128 ~1e-12
+Show more lines
+
+The symmetry defect should remain near machine precision and not grow with refinement.
+
+Complete finite-difference verification script
+Python
+def verify_hessian(U,
+residual,
+hess_mv):
+ 
+rng = np.random.default_rng(1)
+ 
+x = rng.normal(size=U.shape)
+y = rng.normal(size=U.shape)
+ 
+Hx = hess_mv(U,x)
+Hy = hess_mv(U,y)
+ 
+lhs = np.dot(x.ravel(), Hy.ravel())
+rhs = np.dot(y.ravel(), Hx.ravel())
+ 
+rel = abs(lhs-rhs)/max(
+abs(lhs),
+abs(rhs),
+1.0
+)
+ 
+print(
+"symmetry relative error =",
+rel
+)
+ 
+p = rng.normal(size=U.shape)
+ 
+R0 = residual(U)
+ 
+Hp = hess_mv(U,p)
+ 
+for eps in [1e-2,1e-3,1e-4,1e-5]:
+ 
+err = np.linalg.norm(
+residual(U + eps*p)
+- R0
+- eps*Hp
+)
+ 
+print(
+eps,
+err/eps
+)
+Show more lines
+
+A consistent variational implementation should simultaneously show:
+
+Plain Text
+H symmetry ≈ machine precision
+ 
+FD(H) error ∝ eps
+ 
+Observed PDE convergence ≈ O(h²)
+Show more lines
+
+Those three tests are stronger evidence of correctness than any single solver run.
+
+Provide your feedback on BizChat
+You said:
+PrProvide the full runnable scriptFix the axis boundary stencilAdd convergence-rate outputovide the full runnable script

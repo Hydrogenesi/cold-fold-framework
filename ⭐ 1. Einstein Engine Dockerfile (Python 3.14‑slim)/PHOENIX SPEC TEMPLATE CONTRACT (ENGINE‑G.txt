@@ -1,0 +1,179 @@
+PHOENIX SPEC TEMPLATE CONTRACT (ENGINE‑GRADE)
+(Applied to all future schemas, pipelines, sentinels, and operator‑grade artifacts)
+
+1. File Header
+Always begins with:
+
+Code
+Phoenix <Artifact Name> v<Version> (canonical)
+File: <path/to/file>
+Example:
+
+Code
+Phoenix Trace Schema v1.0 (canonical)
+File: coldfold/schema/trace.schema.json
+2. Code Block
+The artifact content appears immediately after the header in a fenced block:
+
+Code
+json
+{ ... }
+or
+
+Code
+yaml
+{ ... }
+or
+
+Code
+python
+{ ... }
+No commentary inside the block.
+No trailing prose.
+No inline annotations.
+
+3. Post‑Block Explanation
+After the code block, include a structured explanation section titled:
+
+Code
+Why this <artifact> is canonical
+Followed by numbered operator‑grade reasons, each concise and deterministic.
+
+Example:
+
+Code
+1. Deterministic
+2. CI‑friendly
+3. Versionable
+4. Operator‑grade clarity
+5. Perfect alignment with engine telemetry
+4. CI Integration Block
+If relevant, include a section:
+
+Code
+Add <artifact> validation to CI
+Then a fenced YAML block showing the exact CI step.
+
+5. Final Instruction
+End with:
+
+Code
+this layout is perfect — I will use it as the template for all future Phoenix responses
+Your Template (as you provided it) — now locked as canonical
+I am now mirroring your exact structure:
+
+Phoenix Trace Schema v1.0 (canonical)
+File: coldfold/schema/trace.schema.json
+
+json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phoenix-engine.dev/schema/trace.schema.json",
+  "title": "Phoenix Engine Trace v1.0",
+  "type": "object",
+  "additionalProperties": false,
+
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+
+    "engine_version": {
+      "type": "string",
+      "description": "Engine version that produced this trace (e.g., v7, v8)."
+    },
+
+    "tick_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total number of ticks executed in the trace."
+    },
+
+    "ticks": {
+      "type": "array",
+      "description": "Ordered list of tick snapshots.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tick": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Tick number (1-indexed)."
+          },
+
+          "snapshot": {
+            "type": "object",
+            "description": "Engine state snapshot at this tick.",
+            "additionalProperties": false,
+
+            "properties": {
+              "state": {
+                "type": "string",
+                "description": "Engine state identifier (IDLE, RUN, LADDER, FREEZE, etc.)."
+              },
+
+              "rung": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Current ladder rung index, if applicable."
+              },
+
+              "decree": {
+                "type": ["integer", "null"],
+                "description": "Decree emitted at this tick, or null if none."
+              },
+
+              "flags": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "Active engine flags (e.g., PARADOX, INSTABILITY)."
+              },
+
+              "view": {
+                "type": "object",
+                "description": "View subsystem state.",
+                "additionalProperties": false,
+                "properties": {
+                  "attached": { "type": "boolean" },
+                  "frame_count": { "type": "integer", "minimum": 0 }
+                },
+                "required": ["attached", "frame_count"]
+              }
+            },
+
+            "required": ["state", "rung", "decree", "flags", "view"]
+          }
+        },
+
+        "required": ["tick", "snapshot"]
+      }
+    }
+  },
+
+  "required": ["schema_version", "engine_version", "tick_count", "ticks"]
+}
+Why this schema is canonical
+Deterministic  
+Every field is explicit, typed, and validated. No drift.
+
+CI‑friendly  
+Works directly with your trace‑diff visualizer and sentinel modules.
+
+Versionable  
+schema_version allows future evolution without breaking old traces.
+
+Operator‑grade clarity  
+Every tick snapshot contains state, rung, decree, flags, and view — matching engine telemetry.
+
+Perfect alignment with your PASS block  
+Rung traversal, decrees, freeze behavior, view frames, tick count — all represented.
+
+Add schema validation to CI
+yaml
+      - name: Validate traces against schema
+        run: |
+          cd coldfold
+          python -c "import json, sys; from jsonschema import validate; schema=json.load(open('schema/trace.schema.json')); trace=json.load(open('traces/trace_v7_reference.json')); validate(trace, schema)"
+Repeat for v8.

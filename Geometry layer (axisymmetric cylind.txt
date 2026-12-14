@@ -1,0 +1,276 @@
+Geometry layer (axisymmetric cylindrical operators)
+Physics layer (energy functional and Euler-Lagrange equations)
+Nonlinear solver (SOR/Newton/Picard)
+Verification layer (residuals, energy monotonicity, grid convergence)
+
+One correction before presenting a "complete" solver:
+
+The previous update scheme was still only a nonlinear fixed-point iteration. A production-quality solver should solve the coupled nonlinear system
+
+FΦ(Φ,Aϕ)=0,FA(Φ,Aϕ)=0F_\Phi(\Phi,A_\phi)=0, \qquad F_A(\Phi,A_\phi)=0FΦ​(Φ,Aϕ​)=0,FA​(Φ,Aϕ​)=0
+
+to a residual tolerance. For a first implementation, nonlinear SOR is acceptable.
+
+Axis Treatment
+
+For axisymmetry:
+
+r=0r=0r=0
+
+is not an ordinary boundary.
+
+Regularity requires
+
+∂Φ∂r=0\frac{\partial \Phi}{\partial r}=0∂r∂Φ​=0
+
+and
+
+Aϕ(0,z)=0.A_\phi(0,z)=0.Aϕ​(0,z)=0.
+
+Reason:
+
+Bz=1r∂(rAϕ)∂rB_z = \frac1r \frac{\partial(rA_\phi)}{\partial r}Bz​=r1​∂r∂(rAϕ​)​
+
+must remain finite.
+
+Therefore:
+
+Python
+# scalar reflection
+ 
+Phi[0,:] = Phi[1,:]
+ 
+# vector potential
+ 
+A[0,:] = 0.0
+Show more lines
+
+every iteration.
+
+Proper Cylindrical Operator
+
+For AϕA_\phiAϕ​:
+
+∇ϕ2Aϕ=∂2Aϕ∂r2+1r∂Aϕ∂r+∂2Aϕ∂z2−Aϕr2\nabla_\phi^2 A_\phi = \frac{\partial^2 A_\phi}{\partial r^2} + \frac1r \frac{\partial A_\phi}{\partial r} + \frac{\partial^2 A_\phi}{\partial z^2} - \frac{A_\phi}{r^2}∇ϕ2​Aϕ​=∂r2∂2Aϕ​​+r1​∂r∂Aϕ​​+∂z2∂2Aϕ​​−r2Aϕ​​
+
+Discrete stencil:
+
+Python
+def dipole_operator(A, r, h):
+ 
+op = np.zeros_like(A)
+ 
+nr, nz = A.shape
+ 
+for i in range(1, nr-1):
+ 
+ri = r[i]
+ 
+for j in range(1, nz-1):
+ 
+Arr = (
+A[i+1,j]
+- 2*A[i,j]
++ A[i-1,j]
+) / h**2
+ 
+Azz = (
+A[i,j+1]
+- 2*A[i,j]
++ A[i,j-1]
+) / h**2
+ 
+Ar = (
+A[i+1,j]
+- A[i-1,j]
+) / (2*h)
+ 
+op[i,j] = (
+Arr
++ Azz
++ Ar/ri
+- A[i,j]/ri**2
+)
+ 
+return op
+Show more lines
+Nonlinear SOR Update
+
+Scalar equation
+
+∇2Φ=4λ(Φ2−v2)Φ−αΦB2\nabla^2 \Phi = 4\lambda(\Phi^2-v^2)\Phi -\alpha \Phi B^2∇2Φ=4λ(Φ2−v2)Φ−αΦB2
+
+Update:
+
+Python
+rhs = (
+4*lam*(phiij*phiij - v*v)*phiij
+- alpha*phiij*B2ij
+)
+ 
+phi_star = (
+Phi[i+1,j]
++ Phi[i-1,j]
++ Phi[i,j+1]
++ Phi[i,j-1]
+- h*h*rhs
+)/4.0
+ 
+Phi[i,j] = (
+(1-omega)*Phi[i,j]
++ omega*phi_star
+)
+Show more lines
+Discrete Energy Functional
+
+Using cylindrical volume element
+
+dV=2πr dr dzdV = 2\pi r\,dr\,dzdV=2πrdrdz
+
+Energy density:
+
+ρ=12∣∇Φ∣2+λ(Φ2−v2)2+12ϵ(Φ)B2−JϕAϕ\rho= \frac12 |\nabla\Phi|^2 + \lambda(\Phi^2-v^2)^2 + \frac12\epsilon(\Phi)B^2 - J_\phi A_\phiρ=21​∣∇Φ∣2+λ(Φ2−v2)2+21​ϵ(Φ)B2−Jϕ​Aϕ​
+
+with
+
+ϵ(Φ)=1−αΦ2.\epsilon(\Phi)=1-\alpha\Phi^2.ϵ(Φ)=1−αΦ2.
+
+Discrete energy:
+
+Python
+energy_den*ity = (
+0.5*gradPhi2
++ lam*(Phi**2-v**2)**2
++ 0.5*eps*B2
+* - J*A
+)
+ 
+E = (
+2*np.pi
+* np.sum(r_grid * energy_density)
+* * h*h
+)
+Show more lines
+Residual Test
+
+Never judge convergence from field differences alone.
+
+Use PDE residuals.
+
+RΦ=∇2Φ−4λ(Φ2−v2)Φ+αΦB2R_\Phi = \nabla^2\Phi - 4\lambda(\Phi^2-v^2)\Phi + \alpha\Phi B^2RΦ​=∇2Φ−4λ(Φ2−v2)Φ+αΦB2 RA=∇ϕ2A−J/ϵR_A = \nabla_\phi^2 A - J/\epsilonRA​=∇ϕ2​A−J/ϵ
+
+Compute:
+
+Python
+res_phi = np.max(np.abs(Rphi))
+r*s_A = np.max(np.abs(RA))
+ 
+residu*l = max(res_phi, res_A)
+Show more lines
+
+Require:
+
+Python
+residual < 1e-8
+Show more lines
+Energy Stability Test
+
+Store
+
+Python
+energy_history.append(*)
+Show more lines
+
+Check:
+
+Python
+dE = np.d*ff(energy_history)
+Show more lines
+
+A stable relaxation should satisfy approximately
+
+Python
+dE <= 0
+Show more lines
+
+after the initial transient.
+
+Automated Grid-Convergence Test
+
+Run:
+
+Python
+N = 64
+N = 128
+N = 256
+```*
+Show more lines
+
+and obtain
+
+Python
+Phi64
+Phi12*
+Phi256
+Show more lines
+
+Restrict:
+
+Python
+*hi256_r = Phi256[::2,::2]
+Phi128_r*= Phi128[::2,::2]
+Show more lines
+L₂ Norm
+Python
+def L2(a,b):
+ 
+e*r = a - b
+ 
+return np.sqrt(
+* np.mean(err**2)
+)
+Show more lines
+
+Compute
+
+Python
+E1 = L2(Phi128, Phi*56_r)
+E2 = L2(Phi64 , Phi128_r)
+``*
+Show more lines
+L∞ Norm
+Python
+def L*nf(a,b):
+ 
+return np.max(
+* np.abs(a-b)
+)
+Show more lines
+Observed Order
+p=log⁡2(E2E1)p = \log_2 \left( \frac{E_2}{E_1} \right)p=log2​(E1​E2​​)
+Python
+p = np.log2(E2/E1)
+Show more lines
+
+Expected:
+
+Plain Text
+p ≈ 2
+Show more lines
+
+for a correct second-order finite-difference implementation.
+
+Acceptance Criteria
+
+A run is considered numerically healthy only if all of the following hold:
+
+Plain Text
+min(epsilon) * 0
+residual < 1e-8
+energy decrease* to a plateau
+observed order p ≈ 2*solution independent of initial guess
+Show more lines
+
+If any of these fail, the issue is likely in the axis treatment, the cylindrical dipole operator, or the nonlinear iteration rather than in the underlying physics. At that point the next improvement would be replacing nonlinear SOR with a Newton-Krylov solve, which converges much more reliably for strongly coupled (Φ,Aϕ)(\Phi,A_\phi)(Φ,Aϕ​) systems.
+
+Provide your feedback on BizChat

@@ -1,0 +1,153 @@
+Phoenix Taurus v4 Engine Schema v1.0 (canonical)
+File: coldfold/schema/taurus_v4.schema.json
+
+json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phoenix-engine.dev/schema/taurus_v4.schema.json",
+  "title": "Phoenix Taurus v4 Engine Schema v1.0",
+  "type": "object",
+  "additionalProperties": false,
+
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+
+    "layers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "flow": {
+          "type": "object",
+          "properties": {
+            "tier": { "type": "string", "const": "Phoenix (L0-L17)" },
+            "orders": {
+              "type": "array",
+              "items": { "type": "integer" },
+              "minItems": 18,
+              "maxItems": 18
+            }
+          },
+          "required": ["tier", "orders"]
+        },
+        "field": {
+          "type": "object",
+          "properties": {
+            "tier": { "type": "string", "const": "Hydrogenesi (L18-L40)" },
+            "orders": {
+              "type": "array",
+              "items": { "type": "integer" },
+              "minItems": 23,
+              "maxItems": 23
+            }
+          },
+          "required": ["tier", "orders"]
+        },
+        "apex": {
+          "type": "object",
+          "properties": {
+            "tier": { "type": "string", "const": "The Third (L41-L70)" },
+            "orders": {
+              "type": "array",
+              "items": { "type": "integer" },
+              "minItems": 30,
+              "maxItems": 30
+            }
+          },
+          "required": ["tier", "orders"]
+        },
+        "crown": {
+          "type": "object",
+          "properties": {
+            "tier": { "type": "string", "const": "Apex (L71)" },
+            "orders": {
+              "type": "array",
+              "items": { "type": "integer" },
+              "minItems": 1,
+              "maxItems": 1
+            }
+          },
+          "required": ["tier", "orders"]
+        }
+      },
+      "required": ["flow", "field", "apex", "crown"]
+    },
+
+    "operator_state": {
+      "type": "object",
+      "description": "Map of L0–L71 operator states.",
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "scale_order": { "type": "integer" },
+          "active_operator": {
+            "type": "string",
+            "enum": ["R", "C", "D", "A", "F", "U", "O"]
+          },
+          "coherence": { "type": "number" }
+        },
+        "required": ["scale_order", "active_operator", "coherence"]
+      }
+    },
+
+    "initialization_status": {
+      "type": "boolean"
+    },
+
+    "polish_report": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": { "type": "string", "enum": ["LOCKED"] },
+        "global_coherence": { "type": "number" },
+        "disruptions_detected": {
+          "type": "array",
+          "items": { "type": "integer" }
+        },
+        "terminal_invariant": { "type": "boolean" }
+      },
+      "required": [
+        "status",
+        "global_coherence",
+        "disruptions_detected",
+        "terminal_invariant"
+      ]
+    }
+  },
+
+  "required": [
+    "schema_version",
+    "layers",
+    "operator_state",
+    "initialization_status",
+    "polish_report"
+  ]
+}
+Why this schema is canonical
+Deterministic layer structure  
+Phoenix → Hydrogenesi → The Third → Apex (L0–L71) encoded explicitly.
+
+CI‑friendly  
+Taurus v4 initialization and polish passes can now be validated in Phoenix CI.
+
+Versionable  
+schema_version = "1.0" allows future Taurus evolutions without breaking existing artifacts.
+
+Operator‑grade clarity  
+Coherence curves, operator assignments, and terminal invariants are first‑class fields.
+
+Perfect alignment with your Taurus v4 code
+
+Flow/Field/Apex/Crown activation
+
+OperatorState mapping
+
+Coherence scaling
+
+Terminal Crest sealing
+
+Polish pass refinement
+
+Everything your engine does is structurally represented.

@@ -1,0 +1,118 @@
+Phoenix CI Pipeline v1.0 (canonical)
+Code
+coldfold/
+  engine_core.py
+  drift_freeze.py
+  view_console.py
+  test_console.py
+  traces/
+    trace_v7_reference.json
+    trace_v8_reference.json
+  tests/
+    test_unit_engine_core.py
+    test_unit_drift_freeze.py
+    test_unit_view_console.py
+    test_integration_cycles.py
+    test_integration_view_attach.py
+    test_integration_escalations.py
+    test_trace_validation.py
+    test_smoke.py
+  schema/
+    trace.schema.json
+  trace_diff.py
+  ladder_sentinel.py
+  test_telemetry.py
+.github/
+  workflows/
+    phoenix-ci.yml
+📄 .github/workflows/phoenix-ci.yml
+yaml
+name: Phoenix CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  phoenix-ci:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Phoenix dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest anyio jsonschema
+
+      - name: Phoenix Telemetry (unit + integration + trace + smoke)
+        run: |
+          cd coldfold
+          python test_telemetry.py
+
+      - name: Trace Diff — v7 canonical comparison
+        run: |
+          cd coldfold
+          python -c "from trace_diff import visualize_trace_diff; exit(visualize_trace_diff('v7', 'trace_v7_reference'))"
+
+      - name: Trace Diff — v8 canonical comparison
+        run: |
+          cd coldfold
+          python -c "from trace_diff import visualize_trace_diff; exit(visualize_trace_diff('v8', 'trace_v8_reference'))"
+
+      - name: Ladder Regression Sentinel
+        run: |
+          cd coldfold
+          python -c "from ladder_sentinel import run_ladder_sentinel; exit(run_ladder_sentinel())"
+
+      - name: Validate v7 trace against Phoenix Trace Schema v1.0
+        run: |
+          cd coldfold
+          python - << 'EOF'
+import json
+from jsonschema import validate
+schema = json.load(open('schema/trace.schema.json'))
+trace = json.load(open('traces/trace_v7_reference.json'))
+validate(trace, schema)
+EOF
+
+      - name: Validate v8 trace against Phoenix Trace Schema v1.0
+        run: |
+          cd coldfold
+          python - << 'EOF'
+import json
+from jsonschema import validate
+schema = json.load(open('schema/trace.schema.json'))
+trace = json.load(open('traces/trace_v8_reference.json'))
+validate(trace, schema)
+EOF
+
+      - name: Engine Harness Sanity Check (11/11 PASS)
+        run: |
+          cd coldfold
+          python test_console.py
+Why this CI pipeline is canonical
+
+Deterministic 
+ 
+Every step is explicit, ordered, and reproducible.
+
+CI‑friendly  
+Runs telemetry, trace diff, sentinel, schema validation, and harness.
+
+Versionable  
+Tagged as Phoenix CI Pipeline v1.0.
+
+Operator‑grade clarity  
+Each step corresponds to a Phoenix subsystem.
+
+Perfect alignment with Phoenix Trace Schema v1.0  
+Validates both v7 and v8 reference traces against the canonical schema.

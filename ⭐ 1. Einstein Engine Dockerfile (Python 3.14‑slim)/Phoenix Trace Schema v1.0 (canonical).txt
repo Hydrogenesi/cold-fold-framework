@@ -1,0 +1,142 @@
+Phoenix Trace Schema v1.0 (canonical)
+File: coldfold/schema/trace.schema.json
+
+json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phoenix-engine.dev/schema/trace.schema.json",
+  "title": "Phoenix Engine Trace v1.0",
+  "type": "object",
+  "additionalProperties": false,
+
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+
+    "engine_version": {
+      "type": "string",
+      "description": "Engine version that produced this trace (e.g., v7, v8)."
+    },
+
+    "tick_count": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total number of ticks executed in the trace."
+    },
+
+    "ticks": {
+      "type": "array",
+      "description": "Ordered list of tick snapshots.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "tick": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Tick number (1-indexed)."
+          },
+
+          "snapshot": {
+            "type": "object",
+            "description": "Engine state snapshot at this tick.",
+            "additionalProperties": false,
+
+            "properties": {
+              "state": {
+                "type": "string",
+                "description": "Engine state identifier (IDLE, RUN, LADDER, FREEZE, etc.)."
+              },
+
+              "rung": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Current ladder rung index, if applicable."
+              },
+
+              "decree": {
+                "type": ["integer", "null"],
+                "description": "Decree emitted at this tick, or null if none."
+              },
+
+              "flags": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "Active engine flags (e.g., PARADOX, INSTABILITY)."
+              },
+
+              "view": {
+                "type": "object",
+                "description": "View subsystem state.",
+                "additionalProperties": false,
+                "properties": {
+                  "attached": { "type": "boolean" },
+                  "frame_count": { "type": "integer", "minimum": 0 }
+                },
+                "required": ["attached", "frame_count"]
+              }
+            },
+
+            "required": ["state", "rung", "decree", "flags", "view"]
+          }
+        },
+
+        "required": ["tick", "snapshot"]
+      }
+    }
+  },
+
+  "required": ["schema_version", "engine_version", "tick_count", "ticks"]
+}
+Why this schema is canonical
+1. Deterministic
+Every field is explicit, typed, and validated.
+No optional drift. No hidden fields. No ambiguity.
+
+2. CI‑friendly
+Your trace‑diff visualizer and sentinel modules can validate traces directly against this schema.
+
+3. Versionable
+schema_version allows future evolution without breaking old traces.
+
+4. Operator‑grade clarity
+Every tick snapshot contains:
+
+state
+
+rung
+
+decree
+
+flags
+
+view
+
+This matches your engine’s real telemetry surface.
+
+5. Perfect alignment with your PASS block
+Your harness prints:
+
+rung traversal
+
+decrees
+
+freeze behavior
+
+view frames
+
+tick count
+
+All of these map directly into the schema.
+
+Add schema validation to CI
+Add this step to your GitHub Actions workflow:
+
+yaml
+      - name: Validate traces against schema
+        run: |
+          cd coldfold
+          python -c "import json, sys; from jsonschema import validate; schema=json.load(open('schema/trace.schema.json')); trace=json.load(open('traces/trace_v7_reference.json')); validate(trace, schema)"
+Repeat for v8.

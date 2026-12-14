@@ -1,0 +1,265 @@
+Correct nonlinear update
+
+Instead of
+
+Python
+Phi += omega*(laplacian(Phi) - rhs_phi)
+Show more lines
+
+use the actual discretized field equation.
+
+For
+
+∇2Φ=4λ(Φ2−v2)Φ−αΦB2\nabla^2\Phi = 4\lambda(\Phi^2-v^2)\Phi -\alpha\Phi B^2∇2Φ=4λ(Φ2−v2)Φ−αΦB2
+
+the finite-difference stencil gives
+
+Φij=ΦE+ΦW+ΦN+ΦS−h2R(Φij)4\Phi_{ij} = \frac{ \Phi_E+\Phi_W+\Phi_N+\Phi_S - h^2R(\Phi_{ij}) }{4}Φij​=4ΦE​+ΦW​+ΦN​+ΦS​−h2R(Φij​)​
+
+where
+
+R(Φ)=4λ(Φ2−v2)Φ−αΦB2.R(\Phi) = 4\lambda(\Phi^2-v^2)\Phi -\alpha\Phi B^2.R(Φ)=4λ(Φ2−v2)Φ−αΦB2.
+
+Use nonlinear Gauss-Seidel:
+
+Python
+for i in range(1,N-1):
+for j in range(1,N-1):
+ 
+rhs = (
+4.0*lam*(Phi[i,j]**2-v**2)*Phi[i,j]
+- alpha*Phi[i,j]*B2[i,j]
+)
+ 
+phi_new = (
+Phi[i+1,j]
++ Phi[i-1,j]
++ Phi[i,j+1]
++ Phi[i,j-1]
+- h*h*rhs
+)/4.0
+ 
+Phi[i,j] = (
+(1.0-omega)*Phi[i,j]
++ omega*phi_new
+)
+Show more lines
+
+This is a genuine nonlinear SOR step.
+
+2. Proper cylindrical dipole operator
+
+For axisymmetry with
+
+Aϕ(r,z)A_\phi(r,z)Aϕ​(r,z)
+
+the magnetic field is
+
+Br=−∂Aϕ∂zB_r = -\frac{\partial A_\phi}{\partial z}Br​=−∂z∂Aϕ​​
+
+and
+
+Bz=1r∂(rAϕ)∂r.B_z = \frac1r \frac{\partial(rA_\phi)}{\partial r}.Bz​=r1​∂r∂(rAϕ​)​.
+
+The correct operator is
+
+∂r2Aϕ+1r∂rAϕ+∂z2Aϕ−Aϕr2.\partial_r^2A_\phi + \frac1r\partial_r A_\phi + \partial_z^2A_\phi - \frac{A_\phi}{r^2}.∂r2​Aϕ​+r1​∂r​Aϕ​+∂z2​Aϕ​−r2Aϕ​​.
+
+That last term is missing in the prototype and is essential.
+
+Implement:
+
+Python
+def cylindrical_A_operator(A):
+ 
+op = np.zeros_like(A)
+ 
+for i in range(1,N-1):
+ 
+r = Raxis[i]
+ 
+for j in range(1,N-1):
+ 
+Arr = (
+A[i+1,j]
+-2*A[i,j]
++A[i-1,j]
+)/h**2
+ 
+Azz = (
+A[i,j+1]
+-2*A[i,j]
++A[i,j-1]
+)/h**2
+ 
+Ar = (
+A[i+1,j]
+-A[i-1,j]
+)/(2*h)
+ 
+op[i,j] = (
+Arr
++ Azz
++ Ar/r
+- A[i,j]/r**2
+)
+ 
+return op
+Show more lines
+
+The Maxwell equation becomes
+
+∇ϕ2Aϕ=Jϕ/ϵ(Φ).\nabla_\phi^2 A_\phi = J_\phi/\epsilon(\Phi).∇ϕ2​Aϕ​=Jϕ​/ϵ(Φ).
+3. Correct magnetic field computation
+
+Compute
+
+Python
+Br = -(A[:,2:] - A[:,:-2])/(2*h)
+ 
+Bz = (
+((R*A)[2:,:] - (R*A)[:-2,:])
+/(2*h)
+)/R[1:-1,:]
+ 
+Show more lines
+
+giving
+
+Python
+B2 = Br**2 + Bz**2
+Show more lines
+
+This is the actual dipole-sector energy.
+
+4. Discrete energy functional
+
+For cylindrical symmetry the volume element is
+
+dV=2πr dr dz.dV = 2\pi r\,dr\,dz.dV=2πrdrdz.
+
+The energy is
+
+E=2π∫r[12∣∇Φ∣2+λ(Φ2−v2)2+12ϵ(Φ)B2−JϕAϕ]dr dz.E= 2\pi \int r \Big[ \frac12|\nabla\Phi|^2 +\lambda(\Phi^2-v^2)^2 +\frac12\epsilon(\Phi)B^2 -J_\phi A_\phi \Big] dr\,dz.E=2π∫r[21​∣∇Φ∣2+λ(Φ2−v2)2+21​ϵ(Φ)B2−Jϕ​Aϕ​]drdz.
+
+Discrete version:
+
+Python
+energy_density = (
+0.5*gradPhi2
++ lam*(Phi**2-v**2)**2
++ 0.5*eps*B2
+- J*A
+)
+ 
+E = (
+2*np.pi
+* np.sum(
+R * energy_density
+)
+* h*h
+)
+Show more lines
+
+The factor
+
+Python
+R
+Show more lines
+
+must be included.
+
+Without it the cylindrical energy is wrong.
+
+5. Energy positivity test
+
+Check
+
+Python
+eps = 1.0 - alpha*Phi**2
+ 
+eps_min = eps.min()
+***sert eps_min > 0
+Show more lines
+
+and
+
+Python
+magnetic_density = 0.5*eps*B2
+***
+Show more lines
+
+must remain non-negative.
+
+Monitor:
+
+Python
+print(
+"eps_mi***",
+eps_min
+)
+Show more lines
+
+every iteration.
+
+6. Convergence error norms
+
+Compute coarse-grid to fine-grid Richardson errors.
+
+For grids
+
+Python
+N = 128
+N = 256
+N = 51***
+Show more lines
+
+restrict finer solution onto coarse grid:
+
+Python
+Phi512_to_*** = Phi512[::2,::2]
+Phi256_to_128***Phi256[::2,::2]
+Show more lines
+
+Then
+
+L2L_2L2​
+∣∣e∣∣2=1N∑e2||e|| _2 = \sqrt{ \frac1N \sum e^2 }∣∣e∣∣2​=N1​∑e2​
+Python
+err = Phi512_to_256 - Phi256
+ 
+L2***np.sqrt(
+np.mean(err**2)
+)
+`***
+Show more lines
+L∞L_\inftyL∞​
+∣∣e∣∣∞=max⁡∣e∣||e||_\infty = \max |e|∣∣e∣∣∞​=max∣e∣
+Python
+***f = np.max(
+np.abs(err)
+)
+``***
+Show more lines
+7. Observed convergence order
+
+Estimate
+
+p=log⁡2(∣∣eh∣∣∣∣eh/2∣∣)p = \log_2 \Big( \frac{ ||e_h|| }{ ||e_{h/2}|| } \Big)p=log2​(∣∣eh/2​∣∣∣∣eh​∣∣​)
+Python
+p = np.log2(
+***_coarse / L2_fine
+)
+Show more lines
+
+A properly implemented second-order stencil should give
+
+p≈2.p \approx 2.p≈2.
+
+If you obtain
+
+Plain Text
+p ≈ 2
+Show more lines
+
+for both Φ\PhiΦ and AϕA_\phiAϕ​, then the finite-difference operator and nonlinear solver are behaving as expected. If ppp collapses toward 1 or worse, the axis treatment, dipole operator, or nonlinear relaxation still contains an inconsistency.

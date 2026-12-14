@@ -1,0 +1,198 @@
+Phoenix Crest Operator Schema v1.0 (canonical)
+File: coldfold/schema/crest.schema.json
+
+json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://phoenix-engine.dev/schema/crest.schema.json",
+  "title": "Phoenix Crest Operator Schema v1.0",
+  "type": "object",
+  "additionalProperties": false,
+
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0"
+    },
+
+    "sigil_space": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": ["▱", "⟐", "⟒", "∞□"]
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+
+    "operator_matrix": {
+      "type": "array",
+      "description": "4×4 Crest operator matrix in sigil basis order [▱, ⟐, ⟒, ∞□].",
+      "items": {
+        "type": "array",
+        "items": { "type": "number" },
+        "minItems": 4,
+        "maxItems": 4
+      },
+      "minItems": 4,
+      "maxItems": 4
+    },
+
+    "action_rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vessel_action": {
+          "type": "object",
+          "properties": {
+            "alpha1": { "type": "number" },
+            "beta1": { "type": "number" }
+          },
+          "required": ["alpha1", "beta1"]
+        },
+        "core_action": {
+          "type": "object",
+          "properties": {
+            "fixed_point": { "type": "boolean", "const": true }
+          },
+          "required": ["fixed_point"]
+        },
+        "expression_action": {
+          "type": "object",
+          "properties": {
+            "alpha3": { "type": "number" },
+            "beta3": { "type": "number" }
+          },
+          "required": ["alpha3", "beta3"]
+        },
+        "infinite_action": {
+          "type": "object",
+          "properties": {
+            "alpha4": { "type": "number" }
+          },
+          "required": ["alpha4"]
+        }
+      },
+      "required": ["vessel_action", "core_action", "expression_action", "infinite_action"]
+    },
+
+    "composition_rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "idempotent_core": {
+          "type": "boolean",
+          "const": true
+        },
+        "vessel_stabilization": {
+          "type": "object",
+          "properties": {
+            "alpha1_lt_1_required": { "type": "boolean" }
+          },
+          "required": ["alpha1_lt_1_required"]
+        },
+        "expression_infinite_coupling": {
+          "type": "object",
+          "properties": {
+            "half_fold_twist_required": { "type": "boolean" }
+          },
+          "required": ["half_fold_twist_required"]
+        }
+      },
+      "required": [
+        "idempotent_core",
+        "vessel_stabilization",
+        "expression_infinite_coupling"
+      ]
+    },
+
+    "eigen_sigils": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "core": {
+          "type": "object",
+          "properties": {
+            "sigil": { "type": "string", "enum": ["⟐"] },
+            "eigenvalue": { "type": "number", "const": 1 }
+          },
+          "required": ["sigil", "eigenvalue"]
+        },
+        "infinite": {
+          "type": "object",
+          "properties": {
+            "sigil": { "type": "string", "enum": ["∞□"] },
+            "eigenvalue": { "type": "number" }
+          },
+          "required": ["sigil", "eigenvalue"]
+        },
+        "vessel_core_mixed": {
+          "type": "object",
+          "properties": {
+            "sigil_combination": {
+              "type": "array",
+              "items": { "type": "string", "enum": ["▱", "⟐"] },
+              "minItems": 2,
+              "maxItems": 2
+            }
+          },
+          "required": ["sigil_combination"]
+        }
+      },
+      "required": ["core", "infinite", "vessel_core_mixed"]
+    },
+
+    "conserved_quantities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fixed_point_invariance": { "type": "boolean", "const": true },
+        "active_gap_positivity": { "type": "boolean", "const": true },
+        "half_fold_phase": { "type": "boolean", "const": true }
+      },
+      "required": [
+        "fixed_point_invariance",
+        "active_gap_positivity",
+        "half_fold_phase"
+      ]
+    }
+  },
+
+  "required": [
+    "schema_version",
+    "sigil_space",
+    "operator_matrix",
+    "action_rules",
+    "composition_rules",
+    "eigen_sigils",
+    "conserved_quantities"
+  ]
+}
+Why this schema is canonical
+Deterministic algebraic structure  
+Every sigil, coefficient, matrix entry, and invariant is explicitly represented.
+
+CI‑friendly  
+You can validate any future Crest operator implementation against this schema in Phoenix CI.
+
+Versionable  
+schema_version = "1.0" allows future Crest operator evolutions without breaking existing artifacts.
+
+Operator‑grade clarity  
+Core invariance, vessel stabilization, half‑fold twist, and gap positivity are first‑class fields.
+
+Perfect alignment with your algebra
+
+Sigil basis
+
+Crest operator matrix
+
+α/β coupling constants
+
+eigen‑sigils
+
+conserved quantities
+
+composition rules
+
+Everything you wrote is structurally preserved.

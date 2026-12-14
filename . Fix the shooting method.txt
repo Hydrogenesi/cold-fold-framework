@@ -1,0 +1,167 @@
+. Fix the shooting method
+
+Instead of starting with
+
+Φ′(0)=0\Phi'(0)=0Φ′(0)=0
+
+directly at r=0r=0r=0, use the regular series expansion:
+
+Φ(r)=Φc+12Φ2r2+O(r4)\Phi(r) = \Phi_c + \frac12 \Phi_2 r^2 +O(r^4)Φ(r)=Φc​+21​Φ2​r2+O(r4)
+
+with
+
+Φ2=−13(2gB2Φc−4λΦc3)\Phi_2 = -\frac13 \left( 2gB^2\Phi_c - 4\lambda \Phi_c^3 \right)Φ2​=−31​(2gB2Φc​−4λΦc3​)
+
+Then start the integration at a small radius r=ϵr=\epsilonr=ϵ.
+
+Python
+def initial_conditions(phi_c, eps=1e-4):
+ 
+phi2 = -(2*g*B**2*phi_c - 4*lam*phi_c**3)/3.0
+ 
+phi0 = phi_c + 0.5*phi2*eps**2
+dphi0 = phi2*eps
+ 
+return [phi0, dphi0]
+Show more lines
+
+and
+
+Python
+y0 = initial_conditions(phi_c)
+Show more lines
+
+This removes the singular-origin instability.
+
+2. Add a dipole source
+
+A true magnetic dipole is not spherically symmetric.
+
+For a first numerical experiment, approximate the dipole field by
+
+B(r)=μr3+rc3B(r) = \frac{\mu}{r^3+r_c^3}B(r)=r3+rc3​μ​
+
+where
+
+μ\muμ = dipole strength
+rcr_crc​ = core cutoff
+
+so it doesn't diverge.
+
+Python
+mu_dipole = 1.0
+r_core = 0.25
+ 
+def Bfield(r):
+ 
+return mu_dipole / (r**3 + r_core**3)
+Show more lines
+
+Then the radial equation becomes
+
+Python
+def rhs(r, y):
+ 
+phi, dphi = y
+ 
+B = Bfield(r)
+ 
+ddphi = (
+-(2.0/r)*dphi
+-4.0*lam*phi**3
++2.0*g*B**2*phi
+)
+ 
+return [dphi, ddphi]
+Show more lines
+
+Now the scalar field reacts self-consistently to the magnetic source.
+
+3. Energy density
+
+For the toy Lagrangian
+
+L=12(∇Φ)2+λΦ4+12B2−gΦ2B2\mathcal L = \frac12(\nabla\Phi)^2 +\lambda\Phi^4 +\frac12B^2 -g\Phi^2B^2L=21​(∇Φ)2+λΦ4+21​B2−gΦ2B2
+
+the static energy density is
+
+ρ=12(dΦdr)2+λΦ4+12B2−gΦ2B2.\rho = \frac12 \left(\frac{d\Phi}{dr}\right)^2 + \lambda\Phi^4 + \frac12B^2 - g\Phi^2 B^2.ρ=21​(drdΦ​)2+λΦ4+21​B2−gΦ2B2.
+
+In code:
+
+Python
+phi = sol.y[0]
+dphi = sol.y[1]
+ 
+B = Bfield(r)
+ 
+rho = (
+0.5*dphi**2
++ lam*phi**4
++ 0.5*B**2
+- g*phi**2*B**2
+)
+Show more lines
+4. Plot energy density
+Python
+plt.figure(figsize=(8,5))
+ 
+plt.plot(r, rho, lw=2)
+ 
+plt.xlabel("r")
+plt.ylabel("Energy Density")
+ 
+plt.title("Monad Field Energy Density")
+ 
+plt.grid(True)
+ 
+plt.show()
+Show more lines
+5. Locate the proposed dynamo region
+
+Your hypothesis predicts that the interesting physics occurs at the interface.
+
+Find:
+
+∣dΦdr∣\left| \frac{d\Phi}{dr} \right|​drdΦ​​
+
+maximum.
+
+Python
+idx = np.argmax(np.abs(dphi))
+ 
+r_dyn = r[idx]
+ 
+print("Dynamo radius =", r_dyn)
+Show more lines
+
+Plot it:
+
+Python
+plt.figure(figsize=(8,5))
+ 
+plt.plot(r, rho)
+ 
+plt.axvline(
+r_dyn,
+color="red",
+linestyle="--",
+label="Interface"
+)
+ 
+plt.legend()
+plt.show()
+Show more lines
+6. First genuine prediction
+
+The first nontrivial prediction of this model would be:
+
+The peak magnetic response and peak energy density should occur near the same interface radius where ∣∇Φ∣|\nabla \Phi|∣∇Φ∣ is maximal.
+
+In equations,
+
+rdynamo≈renergy peak≈rmagnetic peak.r_{\rm dynamo} \approx r_{\rm energy\,peak} \approx r_{\rm magnetic\,peak}.rdynamo​≈renergypeak​≈rmagneticpeak​.
+
+If numerical solutions consistently show that coincidence, then the theory begins to realize your claim that:
+
+"where the cloud and the plate meet is where the dynamo appears."
