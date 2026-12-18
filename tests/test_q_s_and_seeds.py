@@ -42,7 +42,9 @@ def test_seeds_are_stable_stream_specific_and_64_bit():
     seeds = {derive_seed(MASTER_SEED, f"mock-{i}") for i in range(1, 1001)}
     assert len(seeds) == 1000
     assert all(0 <= seed < 2**64 for seed in seeds)
-    assert derive_seed(MASTER_SEED, "mock-7") == derive_seed(MASTER_SEED, "mock-7")
+    first = derive_seed(MASTER_SEED, "mock-7")
+    again = derive_seed(MASTER_SEED, "mock-7")
+    assert first == again
 
 
 @pytest.mark.parametrize(
@@ -60,8 +62,10 @@ def test_seed_rejects_bad_input(master, label, error):
 def test_mock_partition_is_even_and_disjoint():
     assert len(REFERENCE_MOCK_INDICES) == 5000
     assert len(CALIBRATION_MOCK_INDICES) == 5000
-    assert REFERENCE_MOCK_INDICES[0] == 1 and REFERENCE_MOCK_INDICES[-1] == 5000
-    assert CALIBRATION_MOCK_INDICES[0] == 5001 and CALIBRATION_MOCK_INDICES[-1] == 10000
+    assert REFERENCE_MOCK_INDICES[0] == 1
+    assert REFERENCE_MOCK_INDICES[-1] == 5000
+    assert CALIBRATION_MOCK_INDICES[0] == 5001
+    assert CALIBRATION_MOCK_INDICES[-1] == 10000
     check_reference_calibration_split(REFERENCE_MOCK_INDICES, CALIBRATION_MOCK_INDICES)
 
 
@@ -163,4 +167,5 @@ def test_q_s_reference_and_survey_end_to_end_is_deterministic():
     ref_trace = reference_covariance_trace([standardize(m, constants) for m in ref_mocks])
     survey = [tuple(rng.gauss(0, 0.9) for _ in range(4)) for _ in range(1000)]
     q_s = secretion_covariance_ratio(ref_trace, standardize(survey, constants))
-    assert math.isfinite(q_s) and q_s > 1.0
+    assert math.isfinite(q_s)
+    assert q_s > 1.0

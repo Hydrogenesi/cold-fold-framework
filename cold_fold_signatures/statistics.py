@@ -184,7 +184,7 @@ def standardization_constants(
     for column in zip(*rows):
         mean = math.fsum(column) / len(column)
         scale = math.sqrt(_sample_variance(column, mean))
-        if scale == 0.0:
+        if scale <= 0.0:
             raise ValueError("a feature has zero spread in the reference mocks")
         means.append(mean)
         scales.append(scale)
@@ -245,7 +245,7 @@ def secretion_covariance_ratio(
     if not math.isfinite(reference_trace) or reference_trace <= 0:
         raise ValueError("reference_trace must be finite and positive")
     observed_trace = covariance_trace(standardized_galaxies)
-    if observed_trace == 0.0:
+    if observed_trace <= 0.0:
         raise ValueError("tr Sigma_obs = 0: Q_s is Not evaluable")
     return reference_trace / observed_trace
 
