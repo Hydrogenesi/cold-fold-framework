@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.vsix
+dragon_benchmark_results.json
+codex_test_results.json

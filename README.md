@@ -1,5 +1,4 @@
-Readme · MD
-Cold Fold Framework
+# Cold Fold Framework
 
 The Mathematical Origin Theory of the Codex Cosmological System
 
@@ -108,29 +107,35 @@ JSON Results: Saves detailed timing data to dragon_benchmark_results.json
 
 Run: python runner_with_benchmarks.py
 
-codex_self_test.py
-
-Master orchestration script that runs the complete test pipeline:
-
-Phase 1: Clone both cold-fold-framework and To_Einstein from GitHub
-Phase 2: Run origin math verification (6 tests)
-Phase 3: Run comprehensive test suite (51 tests)
-Phase 4: Run benchmarking with closed-loop verification
-
-Generates codex_test_results.json with timing and verdict.
-
-Run: python codex_self_test.py
+Repository Layout
+```
+.                               core verification scripts (stdlib only, no installs needed)
+├── origin_math_verification.py
+├── integrated_pipeline.py
+├── comprehensive_test_suite.py
+├── runner_with_benchmarks.py
+├── service/                    Einstein engine Flask API + Dockerfile (needs Redis)
+├── deploy/                     phoenix-stack.yml (Docker Swarm stack)
+├── scripts/                    coldfold.ps1 launcher
+├── logs/                       run logs (e.g. hydrogenesi organism run v7)
+└── archive/                    superseded / out-of-scope files kept for reference
+```
 
 Quick Start
-bash
-# Test individual components
+```bash
 python origin_math_verification.py
 python integrated_pipeline.py
 python comprehensive_test_suite.py
 python runner_with_benchmarks.py
+```
 
-# Or run the complete automated test suite
-python codex_self_test.py
+Engine service
+```bash
+cd service
+docker build -t einstein-engine .
+docker run -p 5000:5000 -e REDIS_HOST=<redis-host> einstein-engine
+```
+
 Constants
 Symbol	Value	Meaning
 G0	1	Gravitational coupling
