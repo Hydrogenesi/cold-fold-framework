@@ -9,6 +9,8 @@ all states of manifestation, organizing principles, and return to Absolute.
 This pipeline maps that journey through mathematical and computational verification.
 """
 
+import sys
+sys.stdout.reconfigure(encoding="utf-8")  # allow ✓/✗ output on Windows consoles and pipes
 import json
 import time
 

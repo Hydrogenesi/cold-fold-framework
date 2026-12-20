@@ -6,6 +6,8 @@ Book XVII: Complete closed-loop verification at scale
 All 71 degrees + timing analysis + conservation verification
 """
 
+import sys
+sys.stdout.reconfigure(encoding="utf-8")  # allow ✓/✗ output on Windows consoles and pipes
 import time
 import math
 import json

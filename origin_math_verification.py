@@ -11,6 +11,8 @@ Dominion → Empire → Civilization → Legacy → Eternity → Infinity → In
 Omniverse → Absolute
 """
 
+import sys
+sys.stdout.reconfigure(encoding="utf-8")  # allow ✓/✗ output on Windows consoles and pipes
 import math
 import json
 from typing import Dict, Tuple, List

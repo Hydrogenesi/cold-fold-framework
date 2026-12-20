@@ -8,6 +8,8 @@ Each test phase corresponds to stages in the cosmogenic cycle,
 verifying mathematical consistency at multiple iterations.
 """
 
+import sys
+sys.stdout.reconfigure(encoding="utf-8")  # allow ✓/✗ output on Windows consoles and pipes
 import time
 import statistics
 import math
