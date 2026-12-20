@@ -108,16 +108,20 @@ jobs:
           docker rm -f cf-engine || true
 
       # Stage 6: the repo's pytest suite, run inside the test image (runtime image +
-      # requirements-test.txt and requirements-governance.txt), as the non-root app user.
+      # requirements-test.lock), as the non-root app user. The JUnit file is copied out
+      # of the stopped container, so no host folder has to be writable by that user.
       - name: Run pytest inside the test image
         id: pytest
         run: |
           mkdir -p "$EVIDENCE/pytest"
-          chmod 777 "$EVIDENCE/pytest"
-          docker run --rm \
-            --mount type=bind,src="$PWD/$EVIDENCE/pytest",dst=/results \
-            "$TEST_IMAGE" \
-            python -m pytest -q -rs -p no:cacheprovider --junitxml=/results/pytest.xml
+          set +e
+          docker run --name cf-pytest "$TEST_IMAGE" \
+            python -m pytest -q -rs -p no:cacheprovider --junitxml=/tmp/pytest.xml
+          status=$?
+          set -e
+          docker cp cf-pytest:/tmp/pytest.xml "$EVIDENCE/pytest/pytest.xml" || true
+          docker rm cf-pytest > /dev/null
+          exit "$status"
 
       # comprehensive_test_suite.py is a timing script (17 components x 3 passes). It always
       # exits 0, so it is recorded as evidence here and does not gate the job.

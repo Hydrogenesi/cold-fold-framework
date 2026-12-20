@@ -45,6 +45,17 @@ docker run --rm cold-fold-engine:test
 docker run --rm -p 5000:5000 cold-fold-engine
 ```
 
+The images install `requirements.lock` and `requirements-test.lock`, which pin every
+package with hashes. After changing `requirements.txt`, `requirements-test.txt` or
+`requirements-governance.txt`, regenerate both with pip-tools on Python 3.12:
+
+```bash
+pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url \
+  --output-file requirements.lock requirements.txt
+pip-compile --generate-hashes --allow-unsafe --strip-extras --no-emit-index-url \
+  --output-file requirements-test.lock requirements.txt requirements-test.txt requirements-governance.txt
+```
+
 ### 3. Deploy (`deploy.yml`)
 - **Trigger:** Successful build + manual workflow_dispatch
 - **Actions:**
