@@ -1,5 +1,5 @@
-<!-- cold-fold-pointer -->
-> **Part of the Cold Fold framework.** The current home of the Cold Fold framework and its engine is **[Phoenix-2.0-Apex-Edition](https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition)**. This repository is kept as related work by James Paul Stanley Jr. ([ORCID 0000-0003-1898-6907](https://orcid.org/0000-0003-1898-6907)).
+<!-- moved-to-phoenix -->
+> **This repository has moved.** As of 20 December 2026, the Cold Fold Framework lives in **[Phoenix-2.0-Apex-Edition/cold-fold-framework](https://github.com/Hydrogenesi/Phoenix-2.0-Apex-Edition/tree/main/cold-fold-framework)**, with this repository's full history, and its tests are in Phoenix's merge gate. Please open issues and changes there. This repository is kept read-only as related work by James Paul Stanley Jr. ([ORCID 0000-0003-1898-6907](https://orcid.org/0000-0003-1898-6907)).
 
 # Cold Fold Framework
 
