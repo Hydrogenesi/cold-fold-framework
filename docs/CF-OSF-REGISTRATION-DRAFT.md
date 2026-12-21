@@ -1,6 +1,6 @@
 # CF-OSF-Registration-Draft
 
-**Version:** 0.1 Draft  
+**Version:** 0.1 Draft
 **Status:** Preparation draft; not submitted and not ready for submission
 
 ## Study identity

@@ -1,7 +1,7 @@
 # CF-EST-001: Proposed Cosmic Quantum Estimator Definitions
 
-**Version:** 0.1 Draft  
-**Status:** Proposed, not frozen  
+**Version:** 0.1 Draft
+**Status:** Proposed, not frozen
 **Date:** 2026-12-21
 
 These definitions are proposed mathematical specifications, not approved or

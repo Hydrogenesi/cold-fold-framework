@@ -13,19 +13,19 @@
       "filename": "docs/CF-EST-001.md",
       "version": "0.1 Draft",
       "freeze_status": "proposed",
-      "sha256": "480ced08d703581f93246a7e920ca8020573ece52df689a0d3e81b1aa4bc45fc"
+      "sha256": "73b085435972598e5feaf3302c383cec43886f6db10b5bcfef163fd583a4b985"
     },
     {
       "filename": "docs/CF-OSF-REGISTRATION-DRAFT.md",
       "version": "0.1 Draft",
       "freeze_status": "not frozen",
-      "sha256": "1e8930c0996bf60bcbb5400dff04a9f99fc773a563fb8ab7084bd1f004e76b58"
+      "sha256": "dacd52031f560538345e9950caa03e239bec830aef69cadff4f5bc854fd55170"
     },
     {
       "filename": "docs/CF-OSF-ARCHIVE-001.md",
       "version": "0.1 Draft",
       "freeze_status": "preparation checklist",
-      "sha256": "1f58e61dda0e0da8b1c1152ee786a7751a0888e20aaa0d262de7bfe3a83c3c08"
+      "sha256": "ba6c1217c13a4e3b4396c5cb87e662177bedb68f6cb376f2d5f64cce12f38dde"
     },
     {
       "filename": "docs/OSF_PREREGISTRATION_REVIEW.md",

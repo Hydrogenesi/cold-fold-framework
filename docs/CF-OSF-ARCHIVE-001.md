@@ -1,6 +1,6 @@
 # CF-OSF-ARCHIVE-001
 
-**Version:** 0.1 Draft  
+**Version:** 0.1 Draft
 **Status:** Preparation checklist
 
 The package is complete only when each required decision is frozen or explicitly
