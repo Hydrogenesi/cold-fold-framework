@@ -1,0 +1,4 @@
+- name: Run pytest with coverage
+  run: |
+    export PYTHONPATH="${PYTHONPATH}:${PWD}:${PWD}/src"
+    python -m pytest --cov=. --cov-report=xml

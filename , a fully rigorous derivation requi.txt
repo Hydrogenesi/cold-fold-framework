@@ -168,7 +168,7 @@ x.ravel(),
 Hy.ravel()
 )
  
-rhs = np.dot(
+rhs = np.dot()
 Show more lines
 
 Expected:

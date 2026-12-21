@@ -1,6 +1,5 @@
 "complete runnable code with full coupled Jacobian and multigrid preconditioner" for this model as if it were a finished, correct solver, because we have not actually completed the derivation of the full Jacobian blocks from the chosen discretization, nor specified the multigrid transfer operators, coarse-grid correction scheme, and treatment of the r=0r=0r=0 singular terms. Those details materially affect correctness.
 
-What I can provide is the structure of the full Newton system that would need to be implemented.
 
 Let
 
