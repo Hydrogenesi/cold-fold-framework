@@ -35,6 +35,10 @@ seed derivation. It does not implement survey selection, mock generation,
 profile fitting, or null-adequacy validation. The draft's unresolved
 operational conflicts are documented in
 [`docs/OSF_PREREGISTRATION_REVIEW.md`](docs/OSF_PREREGISTRATION_REVIEW.md).
+The proposed estimator specifications and OSF preparation package are in
+[`docs/CF-EST-001.md`](docs/CF-EST-001.md),
+[`docs/CF-OSF-REGISTRATION-DRAFT.md`](docs/CF-OSF-REGISTRATION-DRAFT.md),
+and [`docs/CF-OSF-ARCHIVE-001.md`](docs/CF-OSF-ARCHIVE-001.md).
 
 Install the pinned test dependencies and run the focused tests with:
 

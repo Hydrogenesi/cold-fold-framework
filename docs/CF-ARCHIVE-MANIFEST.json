@@ -1,0 +1,37 @@
+{
+  "document": "CF-OSF-ARCHIVE-MANIFEST",
+  "version": "0.1 Draft",
+  "status": "Preparation package; not submitted",
+  "generated_on": "2026-12-21",
+  "prediction_register": {
+    "filename": null,
+    "status": "not present in the repository",
+    "verification": "not independently verified"
+  },
+  "artifacts": [
+    {
+      "filename": "docs/CF-EST-001.md",
+      "version": "0.1 Draft",
+      "freeze_status": "proposed",
+      "sha256": "73b085435972598e5feaf3302c383cec43886f6db10b5bcfef163fd583a4b985"
+    },
+    {
+      "filename": "docs/CF-OSF-REGISTRATION-DRAFT.md",
+      "version": "0.1 Draft",
+      "freeze_status": "not frozen",
+      "sha256": "dacd52031f560538345e9950caa03e239bec830aef69cadff4f5bc854fd55170"
+    },
+    {
+      "filename": "docs/CF-OSF-ARCHIVE-001.md",
+      "version": "0.1 Draft",
+      "freeze_status": "preparation checklist",
+      "sha256": "ba6c1217c13a4e3b4396c5cb87e662177bedb68f6cb376f2d5f64cce12f38dde"
+    },
+    {
+      "filename": "docs/OSF_PREREGISTRATION_REVIEW.md",
+      "version": "working draft",
+      "freeze_status": "not frozen",
+      "sha256": "e1cf2629b1c61dc271c9e345d14c1c70722c055fc7103709ef9a6bd28205c0a7"
+    }
+  ]
+}
