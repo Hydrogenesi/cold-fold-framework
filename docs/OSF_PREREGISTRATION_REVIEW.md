@@ -1,5 +1,14 @@
 # Cold Fold Signatures: OSF Preregistration Review
 
+Related preparation documents:
+
+- [`CF-EST-001.md`](CF-EST-001.md) — proposed estimator definitions
+- [`CF-OSF-REGISTRATION-DRAFT.md`](CF-OSF-REGISTRATION-DRAFT.md) —
+  preregistration preparation draft
+- [`CF-OSF-ARCHIVE-001.md`](CF-OSF-ARCHIVE-001.md) — OSF archive checklist
+- [`CF-ARCHIVE-MANIFEST.json`](CF-ARCHIVE-MANIFEST.json) — artifact integrity
+  manifest
+
 **Status: working draft; not ready to submit.** This document records the
 preregistration's current decision conflicts and the text that can be carried
 forward without resolving choices reserved for the author.
