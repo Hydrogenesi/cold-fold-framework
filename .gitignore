@@ -1,6 +1,1 @@
 .governance-artifacts/
-
-# Build outputs and editor backups
-__pycache__/
-*.pyc
-.history/
