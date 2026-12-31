@@ -42,6 +42,11 @@ Set these in **Settings → Secrets and variables → Actions**:
 - `PROD_USER`: Production server SSH user
 - `SLACK_WEBHOOK`: Slack webhook URL for notifications
 
+Automatic staging deployment is skipped when none of its deployment secrets are
+configured. A partial configuration, or a manual deployment without all secrets
+for the selected environment, fails with an error. Slack notifications are sent
+only when `SLACK_WEBHOOK` is configured.
+
 ## Quick Start
 
 1. Push to GitHub:
