@@ -63,7 +63,7 @@ Set these in **Settings → Secrets and variables → Actions**:
 
 For commit `abc123def` on `main` branch:
 - `docker.io/USERNAME/cold-fold-engine:main`
-- `docker.io/USERNAME/cold-fold-engine:main-abc123d`
+- `docker.io/USERNAME/cold-fold-engine:sha-abc123d`
 - `docker.io/USERNAME/cold-fold-engine:latest` (if main branch)
 
 For tag `v1.2.3`:
