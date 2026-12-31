@@ -26,11 +26,48 @@ jobs:
     environment: ${{ github.event.inputs.environment || 'staging' }}
 
     steps:
+      - name: Check Slack configuration
+        id: slack
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_WEBHOOK }}
+        run: |
+          if [[ -n "$SLACK_WEBHOOK" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Check deployment configuration
+        id: deployment
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
+          STAGING_HOST: ${{ secrets.STAGING_HOST }}
+          STAGING_USER: ${{ secrets.STAGING_USER }}
+          PROD_HOST: ${{ secrets.PROD_HOST }}
+          PROD_USER: ${{ secrets.PROD_USER }}
+          TARGET_ENVIRONMENT: ${{ github.event.inputs.environment || 'staging' }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [[ "$TARGET_ENVIRONMENT" == "production" ]]; then
+            host="$PROD_HOST"
+            user="$PROD_USER"
+          else
+            host="$STAGING_HOST"
+            user="$STAGING_USER"
+          fi
+
+          if [[ -z "$DEPLOY_KEY" && -z "$host" && -z "$user" && "$EVENT_NAME" == "workflow_run" ]]; then
+            echo "Deployment is not configured; skipping automatic deployment."
+          elif [[ -z "$DEPLOY_KEY" || -z "$host" || -z "$user" ]]; then
+            echo "::error::Configure DEPLOY_KEY and the host and user secrets for $TARGET_ENVIRONMENT."
+            exit 1
+          else
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Deploy to staging
-        if: ${{ github.event.inputs.environment == 'staging' || github.event_name != 'workflow_dispatch' }}
+        if: ${{ steps.deployment.outputs.enabled == 'true' && (github.event.inputs.environment == 'staging' || github.event_name != 'workflow_dispatch') }}
         env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
           DEPLOY_HOST: ${{ secrets.STAGING_HOST }}
@@ -39,12 +76,12 @@ jobs:
           mkdir -p ~/.ssh
           echo "$DEPLOY_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -H $DEPLOY_HOST >> ~/.ssh/known_hosts
-          ssh -i ~/.ssh/deploy_key $DEPLOY_USER@$DEPLOY_HOST \
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" \
             "cd /app/cold-fold-framework && docker compose pull && docker compose up -d"
 
       - name: Deploy to production
-        if: ${{ github.event.inputs.environment == 'production' }}
+        if: ${{ steps.deployment.outputs.enabled == 'true' && github.event.inputs.environment == 'production' }}
         env:
           DEPLOY_KEY: ${{ secrets.DEPLOY_KEY }}
           DEPLOY_HOST: ${{ secrets.PROD_HOST }}
@@ -53,15 +90,16 @@ jobs:
           mkdir -p ~/.ssh
           echo "$DEPLOY_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
-          ssh-keyscan -H $DEPLOY_HOST >> ~/.ssh/known_hosts
-          ssh -i ~/.ssh/deploy_key $DEPLOY_USER@$DEPLOY_HOST \
+          ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key "$DEPLOY_USER@$DEPLOY_HOST" \
             "cd /app/cold-fold-framework && docker compose pull && docker compose up -d"
 
       - name: Slack notification
-        if: always()
+        if: ${{ always() && steps.slack.outputs.enabled == 'true' && (steps.deployment.outputs.enabled == 'true' || failure()) }}
         uses: slackapi/slack-github-action@v1.24.0
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
         with:
-          webhook-url: ${{ secrets.SLACK_WEBHOOK }}
           payload: |
             {
               "text": "Deployment ${{ job.status }}",
