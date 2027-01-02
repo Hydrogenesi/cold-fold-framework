@@ -58,6 +58,7 @@ jobs:
           images: ${{ steps.docker.outputs.image }}
           tags: |
             type=ref,event=branch
+            type=ref,event=pr
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
             type=sha,prefix=sha-
